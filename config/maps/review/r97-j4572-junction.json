@@ -1,0 +1,45 @@
+{
+ "fromRevision": 96,
+ "toRevision": 97,
+ "lanes": [],
+ "objects": [
+  {
+   "id": "road:37612023:A0020000:1659:0",
+   "width": 12.5,
+   "points": [
+    {
+     "x": 446.21099853515625,
+     "z": 860.2020263671875
+    },
+    {
+     "x": 457.2359924316406,
+     "z": 864.864013671875
+    }
+   ]
+  },
+  {
+   "id": "road:37612023:A0020000:681:0",
+   "width": 14.0,
+   "points": [
+    {
+     "x": 457.2359924316406,
+     "z": 864.864013671875
+    },
+    {
+     "x": 464.14898681640625,
+     "z": 867.3189697265625
+    }
+   ]
+  }
+ ],
+ "addObjects": [],
+ "facilities": [],
+ "disableLanes": [],
+ "addLanes": [],
+ "nexts": [],
+ "addFacilities": [],
+ "removeFacilities": [],
+ "disableObjects": [],
+ "splits": [],
+ "attrs": []
+}
