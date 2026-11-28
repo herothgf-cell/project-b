@@ -1,0 +1,18 @@
+{
+ "fromRevision": 95,
+ "toRevision": 96,
+ "lanes": [],
+ "objects": [],
+ "addObjects": [],
+ "facilities": [],
+ "disableLanes": [],
+ "addLanes": [],
+ "nexts": [],
+ "addFacilities": [],
+ "removeFacilities": [
+  "review:r95:J041:crosswalk"
+ ],
+ "disableObjects": [],
+ "splits": [],
+ "attrs": []
+}
