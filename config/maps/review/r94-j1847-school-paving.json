@@ -1,0 +1,134 @@
+{
+ "fromRevision": 93,
+ "toRevision": 94,
+ "lanes": [],
+ "objects": [],
+ "addObjects": [],
+ "facilities": [],
+ "disableLanes": [],
+ "addLanes": [],
+ "nexts": [],
+ "addFacilities": [
+  {
+   "id": "review:r94:J034:paving:00",
+   "copyOf": "review:r56:J018:line:039",
+   "x": 197.164,
+   "z": 1316.729,
+   "yaw": 40.358,
+   "width": 3.2,
+   "length": 5.969
+  },
+  {
+   "id": "review:r94:J034:paving:01",
+   "copyOf": "review:r56:J018:line:039",
+   "x": 200.965,
+   "z": 1321.201,
+   "yaw": 40.358,
+   "width": 3.2,
+   "length": 5.969
+  },
+  {
+   "id": "review:r94:J034:paving:02",
+   "copyOf": "review:r56:J018:line:039",
+   "x": 204.822,
+   "z": 1325.624,
+   "yaw": 41.818,
+   "width": 3.2,
+   "length": 5.968
+  },
+  {
+   "id": "review:r94:J034:paving:03",
+   "copyOf": "review:r56:J018:line:039",
+   "x": 208.78,
+   "z": 1329.957,
+   "yaw": 43.015,
+   "width": 3.2,
+   "length": 5.969
+  },
+  {
+   "id": "review:r94:J034:paving:04",
+   "copyOf": "review:r56:J018:line:039",
+   "x": 212.784,
+   "z": 1334.248,
+   "yaw": 43.015,
+   "width": 3.2,
+   "length": 5.969
+  },
+  {
+   "id": "review:r94:J034:paving:05",
+   "copyOf": "review:r56:J018:line:039",
+   "x": 216.787,
+   "z": 1338.541,
+   "yaw": 42.974,
+   "width": 3.2,
+   "length": 5.969
+  },
+  {
+   "id": "review:r94:J034:paving:06",
+   "copyOf": "review:r56:J018:line:039",
+   "x": 212.247,
+   "z": 1340.269,
+   "yaw": 223.016,
+   "width": 3.2,
+   "length": 5.674
+  },
+  {
+   "id": "review:r94:J034:paving:07",
+   "copyOf": "review:r56:J018:line:039",
+   "x": 208.445,
+   "z": 1336.193,
+   "yaw": 223.015,
+   "width": 3.2,
+   "length": 5.674
+  },
+  {
+   "id": "review:r94:J034:paving:08",
+   "copyOf": "review:r56:J018:line:039",
+   "x": 204.642,
+   "z": 1332.118,
+   "yaw": 223.015,
+   "width": 3.2,
+   "length": 5.674
+  },
+  {
+   "id": "review:r94:J034:paving:09",
+   "copyOf": "review:r56:J018:line:039",
+   "x": 200.898,
+   "z": 1327.991,
+   "yaw": 221.424,
+   "width": 3.2,
+   "length": 5.673
+  },
+  {
+   "id": "review:r94:J034:paving:10",
+   "copyOf": "review:r56:J018:line:039",
+   "x": 197.249,
+   "z": 1323.778,
+   "yaw": 220.359,
+   "width": 3.2,
+   "length": 5.674
+  },
+  {
+   "id": "review:r94:J034:paving:11",
+   "copyOf": "review:r56:J018:line:039",
+   "x": 193.64,
+   "z": 1319.53,
+   "yaw": 220.357,
+   "width": 3.2,
+   "length": 5.674
+  },
+  {
+   "id": "review:r94:J034:ahead:0",
+   "copyOf": "review:r56:J055:line:332",
+   "x": 201.934,
+   "z": 1322.342,
+   "yaw": 40.358,
+   "width": 1.600000023841858,
+   "length": 5.0
+  }
+ ],
+ "removeFacilities": [],
+ "disableObjects": [],
+ "splits": [],
+ "attrs": []
+}
