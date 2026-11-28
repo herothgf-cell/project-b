@@ -118,8 +118,8 @@
       "observed": "Orange flexible posts stand in separate groups along the yellow centre line on both sides of the signalized crossing. The stop lines and marked pedestrian path are clear. The reverse view is i7qori-dtj0W3l_zrXdqrg at 270 degrees.",
       "estimated": "The post groups are centred between the opposing through lanes outside the existing stop lines. Endpoints, count, nominal spacing, 0.10 m diameter and 0.78 m height are game estimates.",
       "segments": [
-        {"kind":"flexible-bollard","points":[{"x":636,"z":259.38},{"x":639.97,"z":259.02}],"width":0.10,"height":0.78},
-        {"kind":"flexible-bollard","points":[{"x":656,"z":258.30},{"x":659.97,"z":258.28}],"width":0.10,"height":0.78}
+        {"kind":"flexible-bollard","points":[{"x":636,"z":257.9},{"x":639.97,"z":257.9}],"width":0.10,"height":0.78},
+        {"kind":"flexible-bollard","points":[{"x":656,"z":257.9},{"x":659.97,"z":257.9}],"width":0.10,"height":0.78}
       ]
     },
     {
