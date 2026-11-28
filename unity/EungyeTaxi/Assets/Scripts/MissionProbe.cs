@@ -17,6 +17,26 @@ public sealed class MissionProbe : MonoBehaviour {
  void Pose(MapStop p){s.taxi.body.velocity=Vector3.zero;s.taxi.body.angularVelocity=Vector3.zero;s.taxi.body.position=p.Kerb+Vector3.up*.65f;s.taxi.body.rotation=Quaternion.LookRotation(p.Direction);s.taxi.transform.SetPositionAndRotation(s.taxi.body.position,s.taxi.body.rotation);Physics.SyncTransforms();}
  void Fresh(){s.business.settings=PrototypeSettings.ForThreeDays();s.business.ledger=new EconomyLedger(s.business.settings);s.business.passengers.Clear();s.business.enabledCampaign=true;s.business.useV2=true;s.business.preparing=false;s.paused=false;Time.timeScale=1;s.jobs.ClearForDay();s.law.ids=new PrototypeIds(Guid.NewGuid().ToString("N"));s.law.ledger=new LawLedger();s.law.tripId="";s.manners.cleanStreak=0;s.manners.streakDay=0;s.business.Story.firstDispatchAccepted=true;}
  // One trip with the given mission; prepare runs while the passenger is aboard.
+ // On a null inside Interact, list the null references of the jobs, the session and the plain objects they hold, so
+ // the failing reference can be found from a player build (no line numbers there).
+ void Act(PassengerJobs j,string step){
+  try{j.Interact();}
+  catch(NullReferenceException){
+   var b=new StringBuilder("MISSION_NULL step="+step+" state="+j.trip.State+" nulls:");
+   const System.Reflection.BindingFlags F=System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.Public|System.Reflection.BindingFlags.NonPublic;
+   void Dump(object o,string name,int depth){
+    if(o==null)return;
+    foreach(var f in o.GetType().GetFields(F)){
+     if(f.FieldType.IsValueType)continue;object v;try{v=f.GetValue(o);}catch{continue;}
+     bool isNull=v==null||(v is UnityEngine.Object u&&!u);
+     if(isNull){b.Append(" "+name+"."+f.Name);continue;}
+     if(depth>0&&!(v is UnityEngine.Object)&&!(v is string)&&!(v is System.Collections.IEnumerable)&&!(v is Delegate))Dump(v,name+"."+f.Name,depth-1);
+    }
+   }
+   Dump(j,"jobs",1);Dump(s,"session",0);if(s.business)Dump(s.business,"business",1);if(s.manners)Dump(s.manners,"manners",1);
+   Debug.Log(b.ToString());report.AppendLine(b.ToString());throw;
+  }
+ }
  PassengerResult Trip(int mission,Action<PassengerJobs> aboard,bool late=false){
   var j=s.jobs;int n=j.stops.Length;JobOffer o=null;bool accepted=false;string why="";j.ClearForDay();Array.Clear(j.cooldown,0,j.cooldown.Length);
   // Some stops refuse a call (occupied, cooldown, unreachable); try the next pickup like a player would.
@@ -24,12 +44,12 @@ public sealed class MissionProbe : MonoBehaviour {
    o=new JobOffer{pickup=p,drop=d,fare=6000,seconds=600,requiredScore=60,distance=j.nav.Distance(j.stops[p],j.stops[d]),safeRouteSeconds=120};
    o.mission=mission;o.missionBonus=MissionRules.Bonus(mission,o.fare);j.offers[0]=o;j.ForcedRideCase=DrunkRideCase.Normal;Pose(j.stops[p]);
    accepted=j.Accept(0);if(!accepted)why+=" "+p+":"+j.message;}
-  Check(accepted,"accept "+MissionRules.Label(mission)+why);for(int i=0;i<4&&j.trip.State==TripState.ToPickup;i++)j.Interact();Check(j.trip.State==TripState.OnTrip,"board");
+  Check(accepted,"accept "+MissionRules.Label(mission)+why);for(int i=0;i<4&&j.trip.State==TripState.ToPickup;i++)Act(j,"board");Check(j.trip.State==TripState.OnTrip,"board");
   var snap=JsonUtility.FromJson<PassengerJobsSnapshot>(JsonUtility.ToJson(j.CaptureLive()));snap.startDeficit=0;snap.startSatisfaction=o.requiredScore+3;j.RestoreLive(snap);
   Check(j.current.mission==mission,"saved trip keeps its mission");aboard?.Invoke(j);
   if(j.DrunkRide!=null)j.DrunkRide.Advance(30,.8f);j.trip.Tick(late?700:30);Pose(j.stops[o.drop]);
-  int before=s.business.passengers.Count;for(int i=0;i<4&&j.trip.State==TripState.OnTrip;i++)j.Interact();
-  if(j.trip.State!=TripState.Idle&&j.trip.State!=TripState.OnTrip)for(int i=0;i<2;i++)j.Interact();
+  int before=s.business.passengers.Count;for(int i=0;i<4&&j.trip.State==TripState.OnTrip;i++)Act(j,"arrive");
+  if(j.trip.State!=TripState.Idle&&j.trip.State!=TripState.OnTrip)for(int i=0;i<2;i++)Act(j,"after");
   Check(s.business.passengers.Count==before+1,"trip settled");var r=s.business.passengers.Last();
   var panel=s.GetComponent<RideCompletionPanel>();if(panel&&panel.Open)panel.Close();s.paused=false;Time.timeScale=1;return r;
  }
