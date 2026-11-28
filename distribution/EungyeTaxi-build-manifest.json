@@ -1,10 +1,10 @@
 {
-  "sourceCommit": "96e19ff9",
+  "sourceCommit": "798bdeb8",
   "unity": "2022.3.62f2",
   "region": "eungye",
   "entrypoint": "builds/EungyeTaxi/EungyeTaxi.exe",
   "validatedOn": "2026-11-28",
-  "totalBytes": 117786487,
+  "totalBytes": 117788015,
   "validation": {
     "build": "PrototypeBuild.BuildEasyRoadMapEditor exit 0",
     "modelSuites": 23,
@@ -38,7 +38,7 @@
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/boot.config",
       "bytes": 164,
-      "sha256": "3327e09e693404ba487b7a4859737845002806a8723af00210d48f06dcdd9063"
+      "sha256": "82528d37145e7cbd17dacb2c2d6df56761324facc92b8bee1c794719b05d6135"
     },
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/globalgamemanagers",
@@ -62,8 +62,8 @@
     },
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/Managed/Assembly-CSharp.dll",
-      "bytes": 3670016,
-      "sha256": "90c46553b1a8ec0c3fd9e9a265d814a654962bd35f27d03b1124879fde3a7d26"
+      "bytes": 3671040,
+      "sha256": "fbb94b1be899a92a346cdaf735deb481ac5f47cacc0bf2cfa056bb2ee5d3e8e3"
     },
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/Managed/MCPForUnity.Runtime.dll",
@@ -572,8 +572,8 @@
     },
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/resources.assets",
-      "bytes": 26834272,
-      "sha256": "3c3906c2b73ed3ad030c0b37700d3bf0a21667dfa2e1415244f38a5234e439f9"
+      "bytes": 26834776,
+      "sha256": "842f8af1f6be18bb9ac1639f0e130f6db0d814e169f1fcc1dfe56215b3088818"
     },
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/resources.assets.resS",
@@ -713,7 +713,7 @@
     {
       "path": "builds/EungyeTaxi/project-map-build.json",
       "bytes": 177,
-      "sha256": "e5f0fd8871e88747798fc8e090662f656938fccba56211485eb6c442ebc531da"
+      "sha256": "72e912d04f053a32ff017ce827f4b1e8ad303a8163ec4a009c35cf6fcda9ded1"
     },
     {
       "path": "builds/EungyeTaxi/ThirdPartyNotices/mchrbn-unity-traffic-simulation-MIT.txt",
@@ -753,8 +753,8 @@
   ],
   "projectMap": {
     "path": "config/maps/project/eungye.project.json",
-    "contentHash": "858bbf30d8f223bcc6fadead3403cc5f7c6840345e0df6609c16d63e74ef9ff0",
-    "bytes": 26032457,
-    "sha256": "8579ae592dc20d63ffed53419873202f6731ecb8fc33e20b36545e86c5e60e1e"
+    "contentHash": "7538d7728369c9584e1ae0d36dd3754937711221126e222aabc59a1c4d63eb6a",
+    "bytes": 26050053,
+    "sha256": "a749ec356c91a15ad3184db9df3f97e16c6490c6dad9c34f23b6f518de3b3921"
   }
 }
