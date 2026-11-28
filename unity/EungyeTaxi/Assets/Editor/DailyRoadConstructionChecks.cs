@@ -12,18 +12,18 @@ public static class DailyRoadConstructionChecks {
   var stops=PassengerStopCatalog.For(map).Stops;
   var graph=new HdRoadGraph(map);
   var districtGraph=new HdRoadGraph(map);
+  // closure mechanics on site 0 (until 2026-11-29 the survey #48 lane, which no stop reached; the
+  // checks now follow whichever lane is site 0: its upstream piece and that piece's lane change)
   DailyRoadConstruction.Apply(map,false,0);
-  int lane=DailyRoadConstruction.EdgeIndex(map);
-  int parallel=Array.FindIndex(graph.edges,x=>x.id=="local:11605:16081:10719:15876:part:1");
-  Check(lane>=0&&parallel>=0&&graph.edges[lane].number==2&&graph.edges[parallel].number==1,"existing outer and inner westbound lanes");
-  var center=DailyRoadConstruction.Preview(map);
-  Check(center.Length>1&&center[0].x>center[center.Length-1].x,"westbound preview follows the lane");
-  float surveyError;graph.paths[lane].Project(new Vector3(1134.18f,0,1610.23f),out surveyError);
-  Check(surveyError<6&&graph.paths[lane].length>30&&graph.paths[lane].length<35,"48 survey point, 30–35m existing section");
-  int upstream=Array.FindIndex(graph.edges,x=>x.id=="local:11589:16123:10729:15920");
-  int merge=Array.FindIndex(graph.edges,x=>x.id=="change:local:11589:16123:10729:15920:local:11605:16081:10719:15876");
-  int landing=Array.FindIndex(graph.edges,x=>x.id=="local:11605:16081:10719:15876:part:2");
-  Check(upstream>=0&&merge>=0&&landing>=0&&graph.edges[upstream].next.Contains(merge)&&graph.edges[merge].next.Contains(landing),"existing merge lands on the downstream inner lane");
+  int lane=DailyRoadConstruction.EdgeIndex(map,0);
+  Check(lane>=0&&graph.edges[lane].number>=2,"site 0 outer lane");
+  var center=DailyRoadConstruction.Preview(map,0);
+  Check(center.Length>1&&Vector3.Distance(center[0],graph.paths[lane].Position(0))<1,"preview follows the lane");
+  int upstream=Array.FindIndex(graph.edges,x=>x.next!=null&&x.next.Contains(lane)&&x.change==0&&!x.disabled);
+  int merge=upstream<0?-1:graph.edges[upstream].next.Where(n=>n!=lane&&graph.edges[n].change!=0&&!graph.edges[n].disabled&&!DailyRoadConstruction.ExtraEdges(map,0).Contains(n)&&graph.edges[n].next!=null&&graph.edges[n].next.Length>0).DefaultIfEmpty(-1).First();
+  int landing=merge<0?-1:graph.edges[merge].next[0];
+  int parallel=landing;
+  Check(upstream>=0&&merge>=0&&landing>=0&&graph.edges[landing].number<graph.edges[lane].number,"upstream lane change lands on the open inner lane");
   var open=graph.Forward(upstream,1);
   Check(open!=null&&open.edges.Contains(lane),"open free guidance uses the outer lane");
   string before=JsonUtility.ToJson(graph.edges[lane]);
@@ -61,7 +61,10 @@ public static class DailyRoadConstructionChecks {
    Check(DailyRoadConstruction.Preview(map,site).Length>1&&graph.paths[lane].length>20,"site "+site+" preview");
    Check(prev[lane].Count>0&&prev[lane].All(p=>graph.edges[p].next.Any(n=>n!=lane&&!graph.edges[n].disabled)),"site "+site+" predecessors keep another way");
    Check(!stops.Any(x=>x.laneEdge==lane),"site "+site+" has no passenger stop");
-   Check(DailyRoadConstruction.Apply(map,true,site)&&graph.edges[lane].TraversalDisabled,"site "+site+" closes");
+   // 2026-11-29: on the network the stops reach, and used by fare routes while open
+   int fares=0;foreach(var a in stops)foreach(var b in stops){if(a==b)continue;var r=graph.Route(a.laneEdge,a.laneAt,b.laneEdge,b.laneAt);if(r!=null&&r.edges.Contains(lane))fares++;}
+   Check(fares>0,"site "+site+" "+s.road+" is on fare routes while open ("+fares+")");
+   Check(DailyRoadConstruction.Apply(map,true,site)&&graph.edges[lane].TraversalDisabled&&DailyRoadConstruction.ExtraEdges(map,site).All(e=>graph.edges[e].TraversalDisabled),"site "+site+" closes with its crossing lane changes");
    int bad=0;foreach(var a in stops)foreach(var b in stops){if(a==b)continue;var r=graph.Route(a.laneEdge,a.laneAt,b.laneEdge,b.laneAt);if(r==null||r.edges.Contains(lane))bad++;}
    for(int other=0;other<DailyRoadConstruction.Sites.Length;other++)if(other!=site)Check(!graph.edges[DailyRoadConstruction.EdgeIndex(map,other)].TraversalDisabled,"site "+site+" leaves site "+other+" open");
    Check(bad==0,"site "+site+" "+s.road+" unreachable="+bad);
@@ -69,7 +72,9 @@ public static class DailyRoadConstructionChecks {
    DailyRoadConstruction.Apply(map,false,site);
    string text=DailyRoadConstruction.Fill("{road} 서행 · {place} 앞");
    Check(text==s.road+" 서행 · "+s.place+" 앞"&&!DailyRoadConstruction.Fill("계수로 현대오일뱅크 앞은 공사로 서행합니다.").Contains("{"),"site "+site+" text");
-   parts.Add(site+":"+s.road+"/"+s.place+"("+graph.paths[lane].length.ToString("F0")+"m)");
+   var extra=DailyRoadConstruction.ExtraEdges(map,site);
+   Check(extra.All(e=>!graph.edges[e].TraversalDisabled),"site "+site+" crossing lane changes reopen");
+   parts.Add(site+":"+s.road+"/"+s.place+"("+graph.paths[lane].length.ToString("F0")+"m, fares open "+fares+", crossing changes "+string.Join("|",extra.Select(e=>graph.edges[e].id+"@"+graph.paths[e].Position(0).ToString("F0")+">"+graph.paths[e].Position(graph.paths[e].length).ToString("F0")))+")");
   }
   DailyRoadConstruction.Apply(map,false,0);
   // same campaign/day = same site, construction days (every five) move to the next site

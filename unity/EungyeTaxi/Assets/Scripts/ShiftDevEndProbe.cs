@@ -16,7 +16,9 @@ public sealed class ShiftDevEndProbe : MonoBehaviour {
  public static bool FatherStoryCheck {get{return Array.IndexOf(Environment.GetCommandLineArgs(),"-fatherStoryCheck")>=0;}}
  public static bool FatherStoryReload {get{return Array.IndexOf(Environment.GetCommandLineArgs(),"-fatherStoryReloadCheck")>=0;}}
  public static string FatherStorySavePath {get{var args=Environment.GetCommandLineArgs();int index=Array.IndexOf(args,"-shiftCaptureOutput");return Path.GetFullPath(Path.Combine(index>=0&&index+1<args.Length?args[index+1]:"artifacts/father-story-player","campaign.json"));}}
- public static readonly bool DailyCheck=Array.IndexOf(Environment.GetCommandLineArgs(),"-dailyConditionCheck")>=0;
+ // -constructionDayDrive: same isolated daily-condition career, but plays the first construction-card day physically (2026-11-28)
+ public static readonly bool ConstructionDrive=Array.IndexOf(Environment.GetCommandLineArgs(),"-constructionDayDrive")>=0;
+ public static readonly bool DailyCheck=Array.IndexOf(Environment.GetCommandLineArgs(),"-dailyConditionCheck")>=0||ConstructionDrive;
  public static readonly bool DailyReload=Array.IndexOf(Environment.GetCommandLineArgs(),"-dailyConditionReloadCheck")>=0;
  public static string DailySavePath {get{var args=Environment.GetCommandLineArgs();int index=Array.IndexOf(args,"-shiftCaptureOutput");return Path.GetFullPath(Path.Combine(index>=0&&index+1<args.Length?args[index+1]:"artifacts/daily-condition-player","campaign.json"));}}
  public static bool Enabled {get{return PartsReport!=null||FacilityArtCheck||DailyCheck||DailyReload||FatherStoryCheck||FatherStoryReload||CabinCheck||CareerCheck||CareerReload||HomeCheck||Array.IndexOf(Environment.GetCommandLineArgs(),"-shiftDevEndCheck")>=0;}}
@@ -24,7 +26,7 @@ public sealed class ShiftDevEndProbe : MonoBehaviour {
  static bool attached;DriveSession s;int checks;bool done;float start;string output;
  [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]static void Attach(){if(Enabled&&!attached){attached=true;new GameObject("Shift/dev end acceptance").AddComponent<ShiftDevEndProbe>();}}
  void Awake(){DontDestroyOnLoad(gameObject);start=Time.realtimeSinceStartup;var args=Environment.GetCommandLineArgs();int i=Array.IndexOf(args,"-shiftCaptureOutput");output=i>=0&&i+1<args.Length?Path.GetFullPath(args[i+1]):Path.GetFullPath("artifacts/shift-dev-end-captures");Directory.CreateDirectory(output);}
- void Update(){if(!done&&Time.realtimeSinceStartup-start>240){done=true;Debug.LogError("SHIFT_PLAYER_TIMEOUT");Application.Quit(2);}}
+ void Update(){if(!done&&Time.realtimeSinceStartup-start>(ConstructionDrive?2400:240)){done=true;Debug.LogError("SHIFT_PLAYER_TIMEOUT");Application.Quit(2);}}
  void Check(bool value,string message){checks++;Debug.Log("SHIFT_PLAYER_"+(value?"PASS ":"FAIL ")+message);if(!value)throw new Exception(message);}
  IEnumerator Start(){var run=Run();while(!done){object next;try{if(!run.MoveNext())yield break;next=run.Current;}catch(Exception e){done=true;Debug.LogException(e);Application.Quit(1);yield break;}yield return next;}}
  IEnumerator Ready(){while(!(s=FindObjectsOfType<DriveSession>().FirstOrDefault(x=>!x.IsSimulationBot))||!s.StartupReady||s.business.IsRestoring)yield return null;yield return null;yield return null;}
@@ -66,6 +68,7 @@ public sealed class ShiftDevEndProbe : MonoBehaviour {
   var b=s.business;
   if(PartsReport!=null){var runParts=RunWorkshopParts(b);while(runParts.MoveNext())yield return runParts.Current;yield break;}
   if(FacilityArtCheck){yield return RunFacilityArt(b);yield break;}
+  if(ConstructionDrive){var drive=RunConstructionDay(b);while(drive.MoveNext())yield return drive.Current;yield break;}
   if(DailyCheck||DailyReload){yield return RunDailyConditions(b);yield break;}
   if(FatherStoryCheck||FatherStoryReload){yield return RunFatherStory(b);yield break;}
   if(CabinCheck){
@@ -321,6 +324,219 @@ public sealed class ShiftDevEndProbe : MonoBehaviour {
   }
   Check(b.SaveCheckpoint(),"sixth preparation saves for fresh process");
   done=true;Debug.Log("DAILY_CONDITION_PLAYER_OK checks="+checks);Application.Quit(0);
+ }
+ // Construction card day, start to finish. Earlier days are skipped by position control (they are
+ // not the subject). The construction day itself is physical: garage exit, a drive past the closed
+ // lane in the open lane beside it, one passenger fare, return into the garage, F clock-off and
+ // settlement; the next day must reopen the lane and remove the props.
+ IEnumerator RunConstructionDay(BusinessProgress b){
+  Check(b.DailyConditionsEnabled&&b.SavePath==DailySavePath&&!b.ResumeBlocked,"isolated daily conditions career");
+  var map=s.world.map;int day=1;
+  s.taxi.body.detectCollisions=false;s.taxi.body.useGravity=false;s.taxi.enabled=false;
+  while(b.DayCondition!=DailyConditionKind.Construction){
+   Check(day<=5&&b.preparing,"construction card within the five-day rotation (day "+day+" "+b.DayCondition+")");
+   b.ContinueFromMenu();yield return Frames(3);
+   Pose(s.services.ParkingStop.Kerb,s.services.ParkingStop.Direction);
+   Check(b.RequestEndDay(),"skip day "+day+" "+b.DayCondition+" by position control");
+   while(!b.ShowingSummary)yield return null;
+   Check(day==3?b.BeginContinuousCareer():b.NextDay(),"rotate to day "+(day+1));yield return Frames(3);day++;
+  }
+  s.taxi.body.detectCollisions=true;s.taxi.body.useGravity=true;s.taxi.enabled=true;
+  int site=DailyRoadConstruction.ActiveSite;
+  Check(site==DailyRoadConstruction.SiteFor(s.law.ids.campaign,day),"day "+day+" site "+site+" follows the campaign seed");
+  // -constructionSite N: play the same day at another site (switched before departure, position control)
+  var siteArg=ContentTuningRuntime.Argument("-constructionSite");int forced;
+  if(siteArg!=null&&int.TryParse(siteArg,out forced)&&forced!=site){Check(DailyRoadConstruction.Apply(s,true,forced),"switch to site "+forced);yield return Frames(2);site=forced;}
+  int lane=DailyRoadConstruction.EdgeIndex(map,site);var info=DailyRoadConstruction.Sites[site];
+  Debug.Log("CONSTRUCTION_DAY site "+site+" "+info.road+"/"+info.place+" crossing changes closed="+DailyRoadConstruction.ExtraEdges(map,site).Length);
+  Check(lane>=0&&map.hdEdges[lane].ClosedForConstruction&&ConstructionZoneProps.Count(s.world.transform)>8,"preparation closes the lane and builds props="+ConstructionZoneProps.Count(s.world.transform));
+  Debug.Log("CONSTRUCTION_DAY card clue=\""+DailyConditions.Clue(DailyConditionKind.Construction)+"\" description=\""+DailyConditions.Description(DailyConditionKind.Construction)+"\"");
+  Check(DailyConditions.Description(DailyConditionKind.Construction).Contains(info.place),"card names the site");
+  yield return Capture("construction-day-card");
+  // depart as the player does, then everything below is physical
+  yield return b.PlaceAtParking();
+  b.Depart();while(b.IntroInputBlocked||b.preparing)yield return null;yield return Frames(3);
+  Check(s.services.AtEndDayHub(),"day starts at the home garage");
+  s.taxi.automated=true;s.taxi.autoBrake=true;s.assisted.allowAutomated=true;
+  var driver=gameObject.AddComponent<LiveTrafficValidationTest>();driver.externallyDriven=true;driver.session=s;driver.cruise=8;driver.legTimeout=900;
+  Time.timeScale=4;
+  // The lane-following test driver cannot squeeze past the staged alley parking (players steer round
+  // it), and the usual route from the garage passes it: take the staged cars away for this check.
+  int removedParked=0;foreach(var x in FindObjectsOfType<Transform>().Where(x=>x.name.StartsWith("골목 주차 차량")).ToArray()){Destroy(x.gameObject);removedParked++;}
+  Debug.Log("CONSTRUCTION_DAY removed staged alley parking="+removedParked+" (test driver limitation)");
+  // road surprises (opening doors, cut-ins, scooters, ambulances) ask the player to react; the test driver cannot
+  if(s.surprises){s.surprises.enabled=false;Debug.Log("CONSTRUCTION_DAY road surprises off (test driver limitation)");}
+  yield return Garage(true);
+  // past the work zone: aim at the lane after the closure, so the route uses the open lane beside it
+  var path=s.jobs.nav.hd.paths[lane];HdRoadGraph.RoutePath route=null;
+  // The fare carries the taxi past the work zone: a stop pair whose route runs in the open lane
+  // beside the closure (pair routes are the ones the editor check proves). If the pickup is out of
+  // the route search's reach from the garage road, drive to a staging stop first.
+  var hd=s.jobs.nav.hd;var mid=path.Position(path.length*.5f);var jobs=s.jobs;
+  Func<HdRoadGraph.RoutePath,bool> beside=r=>r!=null&&!r.edges.Contains(lane)&&r.edges.Exists(e=>{float er;hd.paths[e].Project(mid,out er);return er<5f;});
+  // the lane-following test driver cannot squeeze past the staged alley parking (a player steers around it)
+  var parked=FindObjectsOfType<Transform>().Where(x=>x.name.StartsWith("골목 주차 차량")).Select(x=>x.position).ToArray();
+  Debug.Log("CONSTRUCTION_DAY staged parked cars="+parked.Length);
+  Func<HdRoadGraph.RoutePath,bool> alley=r=>r!=null&&parked.Any(p=>{float er;r.path.Project(p,out er);return er<3.5f;});
+  float cat;int cur=hd.Nearest(s.taxi.transform.position,s.taxi.transform.forward,out cat);
+  var pairs=new System.Collections.Generic.List<(float total,int a,int b,int stage,bool beside)>();
+  var fromCur=new float[jobs.stops.Length];for(int i=0;i<jobs.stops.Length;i++){var r=cur>=0?hd.Route(cur,cat,jobs.stops[i].laneEdge,jobs.stops[i].laneAt):null;fromCur[i]=r==null||alley(r)?float.MaxValue:r.path.length;}
+  for(int a=0;a<jobs.stops.Length;a++)for(int bb=0;bb<jobs.stops.Length;bb++){
+   if(a==bb||jobs.Catalog.IsAdditional(a)||jobs.Catalog.IsAdditional(bb))continue;
+   var r=hd.Route(jobs.stops[a].laneEdge,jobs.stops[a].laneAt,jobs.stops[bb].laneEdge,jobs.stops[bb].laneAt);if(r==null||r.edges.Contains(lane)||alley(r))continue;bool near=beside(r);
+   float pre=fromCur[a];int st=-1;
+   if(pre==float.MaxValue)for(int c=0;c<jobs.stops.Length;c++){if(fromCur[c]==float.MaxValue)continue;var rc=hd.Route(jobs.stops[c].laneEdge,jobs.stops[c].laneAt,jobs.stops[a].laneEdge,jobs.stops[a].laneAt);if(rc!=null&&fromCur[c]+rc.path.length<pre){pre=fromCur[c]+rc.path.length;st=c;}}
+   if(pre==float.MaxValue)continue;pairs.Add((pre+r.path.length,a,bb,st,near));
+  }
+  // fares past the work zone first, shortest first; stops with a waiting passenger are skipped at accept
+  pairs.Sort((x,y)=>x.beside!=y.beside?(x.beside?-1:1):x.total.CompareTo(y.total));
+  int besidePairs=pairs.FindAll(x=>x.beside).Count;Debug.Log("CONSTRUCTION_DAY fare pairs beside the zone="+besidePairs+" reachable="+pairs.Count);
+  int pickA=-1,dropB=-1,stage=-1;bool plannedBeside=false;
+  foreach(var cand in pairs){if(s.jobs.StopOccupied(cand.a)||s.jobs.StopOccupied(cand.b)||Time.time<s.jobs.cooldown[cand.a])continue;pickA=cand.a;dropB=cand.b;stage=cand.stage;plannedBeside=cand.beside;break;}
+  Check(pickA>=0,"a reachable fare for the day (pickup "+pickA+" drop "+dropB+" stage "+stage+" past the zone="+plannedBeside+")");
+  if(stage>=0){jobs.nav.SetHdDestination(jobs.stops[stage].laneEdge,jobs.stops[stage].laneAt);for(int frame=0;frame<30&&jobs.nav.hdRoute==null;frame++)yield return null;
+   yield return Leg(driver,"to staging stop "+stage);Check(driver.Arrived,"arrived at staging stop "+stage);}
+  var pick=jobs.stops[pickA];var dropStop=jobs.stops[dropB];
+  jobs.offers[0]=new JobOffer{pickup=pickA,drop=dropB,fare=6000,seconds=1500,requiredScore=0,distance=jobs.nav.Distance(pick,dropStop),candidateSeed="construction-day"};
+  Check(jobs.Accept(0),"accept the fare "+pickA+" -> "+dropB+": "+jobs.message);
+  if(!jobs.At(pickA)){for(int frame=0;frame<30&&jobs.nav.hdRoute==null;frame++)yield return null;yield return Leg(driver,"pickup");}
+  Check(driver.Arrived||jobs.At(pickA),"arrived at pickup "+pickA);
+  bool board=jobs.Interact();
+  for(int i=0;i<45&&board&&jobs.trip.State==TripState.ToPickup&&jobs.Behavior!=null;i++){if(jobs.BehaviorChoicesOpen)jobs.RespondBehavior(0);yield return new WaitForSeconds(1);if(jobs.trip.State==TripState.ToPickup&&jobs.Behavior.BoardingReady)jobs.Interact();}
+  Check(jobs.trip.State==TripState.OnTrip,"passenger boarded at the curb");
+  if(s.business.CabinEnabled&&!s.business.Cabin.MeterOn)s.business.CabinInput(CabinAction.Meter);
+  for(int frame=0;frame<30&&jobs.nav.hdRoute==null;frame++)yield return null;
+  route=jobs.nav.hdRoute;
+  Check(route!=null&&!route.edges.Contains(lane),"delivery route avoids the closed lane ("+(route==null?"none":route.path.length.ToString("F0")+" m")+")");
+  Debug.Log("CONSTRUCTION_DAY delivery route beside the zone="+beside(route)+" (planned "+plannedBeside+")");
+  bool inLane=false,shot=false;float closest=float.MaxValue;
+  var watch=StartCoroutine(WatchSite(path,v=>inLane|=v,d=>closest=Mathf.Min(closest,d),()=>{if(!shot){shot=true;StartCoroutine(Capture("construction-day-pass"));}}));
+  var contact=StartCoroutine(ContactWatch());
+  var safety=Counters();
+  yield return Leg(driver,"delivery past the work zone");
+  StopCoroutine(watch);
+  Check(driver.Arrived&&Safe(safety),"physical delivery drive (arrived="+driver.Arrived+" safe="+Safe(safety)+")");
+  Debug.Log("CONSTRUCTION_DAY passed beside the closed lane="+(closest<6f)+" closest="+(closest==float.MaxValue?"never near":closest.ToString("F1")+" m"));
+  Check(!inLane,"taxi never drove inside the closed lane");
+  int income=s.business.ledger.Income;
+  for(int attempt=0;attempt<40&&jobs.trip.State==TripState.OnTrip;attempt++){jobs.Interact();yield return new WaitForSecondsRealtime(.5f);}
+  Check(jobs.trip.State==TripState.Complete&&s.business.ledger.Income>income,"fare paid "+(s.business.ledger.Income-income)+" at drop "+dropB);
+  yield return new WaitForSecondsRealtime(1.1f);var receipt=s.GetComponent<RideCompletionPanel>();if(receipt&&receipt.Open)receipt.Close();
+  if(Time.timeScale==0)Time.timeScale=4;
+  // a fare that never ran beside the closure: drive past the work zone in the open lane before heading home
+  if(closest>=6f){
+   bool reached=false;yield return DriveBy(lane,path,driver,v=>inLane|=v,d=>closest=Mathf.Min(closest,d),()=>{if(!shot){shot=true;StartCoroutine(Capture("construction-day-pass"));}},v=>reached=v);
+   Check(reached,"drive past the work zone in the open lane");
+   Check(!inLane,"taxi never drove inside the closed lane on the drive past");
+   Debug.Log("CONSTRUCTION_DAY drive past closest="+closest.ToString("F1")+" m");
+  }
+  Check(closest<6f,"taxi drove beside the closed lane during the day");
+  // home: guidance to the garage road, then the driveway into the bay
+  var approach=HomeGarage.Approach(map);
+  Check(s.services.GuideAfterTrip(2),"guidance to the garage");
+  for(int frame=0;frame<30&&s.jobs.nav.hdRoute==null;frame++)yield return null;
+  if(s.jobs.nav.hdRoute==null){
+   // home is out of the route search reach from here: stage via the stop that reaches both
+   float hat;int here=hd.Nearest(s.taxi.transform.position,s.taxi.transform.forward,out hat);int homeStage=-1;float homeBest=float.MaxValue;
+   for(int c=0;c<jobs.stops.Length;c++){var r1=hd.Route(here,hat,jobs.stops[c].laneEdge,jobs.stops[c].laneAt);if(r1==null)continue;var r2=hd.Route(jobs.stops[c].laneEdge,jobs.stops[c].laneAt,approach.laneEdge,approach.laneAt);if(r2==null)continue;if(r1.path.length+r2.path.length<homeBest){homeBest=r1.path.length+r2.path.length;homeStage=c;}}
+   Check(homeStage>=0,"a staged way home exists");
+   jobs.nav.SetHdDestination(jobs.stops[homeStage].laneEdge,jobs.stops[homeStage].laneAt);for(int frame=0;frame<30&&jobs.nav.hdRoute==null;frame++)yield return null;
+   yield return Leg(driver,"home staging stop "+homeStage);Check(driver.Arrived,"arrived at home staging stop");
+   Check(s.services.GuideAfterTrip(2),"guidance to the garage after staging");for(int frame=0;frame<30&&s.jobs.nav.hdRoute==null;frame++)yield return null;
+  }
+  float err,progress=s.jobs.nav.ProjectVehicle(out err);float roadDistance=s.jobs.nav.hdRoute.path.length-progress-6;
+  if(roadDistance>1){yield return Leg(driver,"home approach",()=>{float e2;return s.jobs.nav.hdRoute==null?1:s.jobs.nav.hdRoute.path.length-s.jobs.nav.ProjectVehicle(out e2)-6;});Check(driver.Arrived,"home approach arrived");}
+  Check(Vector3.Distance(s.taxi.body.position,approach.Kerb)<10,"at the driveway handoff");
+  yield return Garage(false);
+  StopCoroutine(contact);
+  Check(s.services.AtEndDayHub(),"taxi in the home bay");
+  Check(s.jobs.Interact(),"F clocks off at home: "+b.notice);
+  for(int frame=0;frame<600&&!b.ShowingSummary;frame++)yield return null;
+  Check(b.ShowingSummary&&b.ledger.Last.conditionRecorded&&b.ledger.Last.conditionKind==(int)DailyConditionKind.Construction,"settlement records the construction day");
+  Debug.Log("CONSTRUCTION_DAY settled rides="+b.ledger.Last.rides+" income="+b.ledger.Income);
+  yield return Capture("construction-day-settlement");
+  Time.timeScale=1;
+  Check(day==3?b.BeginContinuousCareer():b.NextDay(),"next day");yield return Frames(3);
+  if(b.DayCondition!=DailyConditionKind.Construction)Check(!map.hdEdges[lane].ClosedForConstruction&&ConstructionZoneProps.Count(s.world.transform)==0,"next day ("+b.DayCondition+") reopens the lane and removes the props");
+  Debug.Log("CONSTRUCTION_DAY staged alley parking at end="+FindObjectsOfType<Transform>().Count(x=>x.name.StartsWith("골목 주차 차량")));
+  done=true;Debug.Log("CONSTRUCTION_DAY_DRIVE_OK checks="+checks+" site="+site+" "+info.road+"/"+info.place+" day="+day);Application.Quit(0);
+ }
+ (int col,int red,int brake,int law) Counters(){return (s.manners.collisionEvents,s.manners.redEvents,s.manners.brakeEvents,s.law.ledger.Events.Length);}
+ bool Safe((int col,int red,int brake,int law) c){var ev=s.law.ledger.Events;int d=0;for(int i=c.law;i<ev.Length;i++)d+=ev[i].Deduction;return s.manners.collisionEvents==c.col&&s.manners.redEvents==c.red&&s.manners.brakeEvents==c.brake&&d==0;}
+ // The lane-following test driver stops for any car ahead; a traffic car waiting in the junction for
+ // the taxi is a standoff a player resolves by driving round it. Take the stopped cars near the taxi
+ // away (logged) so the drive can go on.
+ // a leg with the standoff handling; the yield override ends with the leg
+ IEnumerator Leg(LiveTrafficValidationTest d,string name,Func<float> limit=null){
+  yield return d.Drive(name,limit==null?0:limit());
+  for(int retry=1;retry<=3&&!d.Arrived&&ClearDeadlock()>0;retry++)yield return d.Drive(name+" resume "+retry,limit==null?0:limit());
+  d.yieldOverride=null;
+ }
+ int ClearDeadlock(){
+  var taxi=s.taxi.transform.position;int removed=0;
+  foreach(var car in s.traffic.cars.ToArray()){if(!car||!car.isActiveAndEnabled||car.speed>.1f||car.waitingForSignal||Vector3.Distance(car.transform.position,taxi)>30)continue;Debug.Log("CONSTRUCTION_DAY standoff: recycled "+car.name+" junction="+car.waitingForJunction+" obstacle="+car.blockedName+" at="+car.transform.position.ToString("F1"));car.Recycle();removed++;}
+  var driver=GetComponent<LiveTrafficValidationTest>();
+  if(removed>0&&driver){var j=s.traffic.junctions.OrderBy(x=>Vector3.Distance(x.center,taxi)).FirstOrDefault();if(j!=null&&Vector3.Distance(j.center,taxi)<40){driver.yieldOverride=j.name;Debug.Log("CONSTRUCTION_DAY standoff: taxi stops yielding at "+j.name+" (signal still applies)");}}
+  return removed;
+ }
+ IEnumerator ContactWatch(){
+  int seen=s.manners.collisionEvents;
+  while(true){if(s.manners.collisionEvents!=seen){seen=s.manners.collisionEvents;Debug.Log("CONSTRUCTION_DAY contact at="+s.taxi.body.position.ToString("F1")+" "+s.manners.collisionDiagnostic+" event="+s.manners.lastEvent);}yield return new WaitForFixedUpdate();}
+ }
+ // Navigation to the open lane beside the closure (its end, or just into the lane after it), staged
+ // via a stop when the route search does not reach it from here.
+ IEnumerator DriveBy(int lane,AssistedRoadNetwork.Path path,LiveTrafficValidationTest driver,Action<bool> inside,Action<float> distance,Action near,Action<bool> reached){
+  reached(false);var hd=s.jobs.nav.hd;var map=s.world.map;var jobs=s.jobs;
+  var mid=path.Position(path.length*.5f);var t=path.Tangent(path.length*.5f);t.y=0;t.Normalize();
+  // open lanes beside the closure (a plain lane or the lane change that carries traffic round it)
+  var opens=new System.Collections.Generic.List<(int e,float d)>();
+  for(int e=0;e<hd.edges.Length;e++){if(e==lane||hd.edges[e].disabled||hd.paths[e]==null||map.hdEdges[e].ClosedForConstruction)continue;float er;float a=hd.paths[e].Project(mid,out er);if(er<1.5f||er>6f)continue;var te=hd.paths[e].Tangent(a);te.y=0;if(Vector3.Dot(te.normalized,t)>.9f)opens.Add((e,Mathf.Abs(er-3.3f)));}
+  opens.Sort((x,y)=>x.d.CompareTo(y.d));
+  Check(opens.Count>0,"open lane beside the closure");
+  float cat;int cur=hd.Nearest(s.taxi.transform.position,s.taxi.transform.forward,out cat);
+  int open=-1,pick=-1,stage=-1;var targets=new System.Collections.Generic.List<(int e,float at)>();
+  foreach(var o in opens){
+   open=o.e;targets.Clear();targets.Add((open,hd.paths[open].length-2));targets.Add((open,hd.paths[open].length*.8f));
+   if(hd.edges[open].next!=null)foreach(int n in hd.edges[open].next)if(n>=0&&hd.paths[n]!=null&&!map.hdEdges[n].ClosedForConstruction)targets.Add((n,Mathf.Min(10,hd.paths[n].length-1)));
+   int o2=open;Func<HdRoadGraph.RoutePath,bool> good=r=>r!=null&&r.edges.Contains(o2)&&!r.edges.Contains(lane);
+   for(int k=0;k<targets.Count&&pick<0;k++){var r=hd.Route(cur,cat,targets[k].e,targets[k].at);if(good(r))pick=k;}
+   for(int k=0;k<targets.Count&&pick<0;k++){
+    float best=float.MaxValue;
+    for(int c=0;c<jobs.stops.Length;c++){var r1=hd.Route(cur,cat,jobs.stops[c].laneEdge,jobs.stops[c].laneAt);if(r1==null||r1.edges.Contains(lane))continue;var r2=hd.Route(jobs.stops[c].laneEdge,jobs.stops[c].laneAt,targets[k].e,targets[k].at);if(!good(r2))continue;if(r1.path.length+r2.path.length<best){best=r1.path.length+r2.path.length;stage=c;}}
+    if(stage>=0)pick=k;
+   }
+   if(pick>=0)break;
+  }
+  Debug.Log("CONSTRUCTION_DAY drive past open="+hd.edges[open].id+" target="+(pick<0?"none":hd.edges[targets[pick].e].id+"@"+targets[pick].at.ToString("F0"))+" stage="+stage);
+  if(pick<0)yield break;
+  var watch=StartCoroutine(WatchSite(path,inside,distance,near));
+  if(stage>=0){jobs.nav.SetHdDestination(jobs.stops[stage].laneEdge,jobs.stops[stage].laneAt);for(int f=0;f<30&&jobs.nav.hdRoute==null;f++)yield return null;
+   var c0=Counters();yield return Leg(driver,"drive-by staging stop "+stage);
+   Check(driver.Arrived&&Safe(c0),"arrived at drive-by staging stop "+stage);}
+  jobs.nav.SetHdDestination(targets[pick].e,targets[pick].at);for(int f=0;f<30&&jobs.nav.hdRoute==null;f++)yield return null;
+  Check(jobs.nav.hdRoute!=null&&!jobs.nav.hdRoute.edges.Contains(lane),"drive-past route avoids the closed lane");
+  var c1=Counters();yield return Leg(driver,"drive past the work zone");
+  StopCoroutine(watch);
+  Check(Safe(c1),"drive past the work zone without contact or penalty");
+  reached(driver.Arrived);
+ }
+ static string HierarchyPath(Transform t){var p=t.name;for(var x=t.parent;x!=null;x=x.parent)p=x.name+"/"+p;return p;}
+ IEnumerator WatchSite(AssistedRoadNetwork.Path lane,Action<bool> inside,Action<float> distance,Action near){
+  while(true){
+   var p=s.taxi.body.position;float e;float at=lane.Project(p,out e);
+   // fully coned stretch only: the 15 m entry taper and 6 m end taper are where the merge out happens
+   if(at>15&&at<lane.length-6){inside(e<1.2f);distance(e);if(e<6)near();}
+   yield return new WaitForFixedUpdate();
+  }
+ }
+ IEnumerator Garage(bool leave){
+  var map=s.world.map;var route=leave?HomeGarage.ExitPath(map):HomeGarage.EntryPath(map);
+  var points=new System.Collections.Generic.List<Vector3>{s.taxi.body.position};points.AddRange(route);
+  var helper=gameObject.AddComponent<FuelStationProbe>();helper.externallyDriven=true;helper.session=s;
+  int collisions=s.manners.collisionEvents;
+  yield return helper.Drive(points,leave?"garage exit":"garage entry");
+  Check(helper.Passed&&s.manners.collisionEvents==collisions,(leave?"garage exit":"garage entry")+" physical drive without contact");
+  Destroy(helper);
  }
  IEnumerator RunFatherStory(BusinessProgress b){
   if(FatherStoryReload){
