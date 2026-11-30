@@ -1,0 +1,35 @@
+{
+ "fromRevision": 106,
+ "toRevision": 107,
+ "lanes": [],
+ "objects": [],
+ "addObjects": [],
+ "facilities": [],
+ "disableLanes": [],
+ "addLanes": [],
+ "nexts": [],
+ "addFacilities": [
+  {
+   "id": "review:r107:J026:crosswalk:ramp",
+   "copyOf": "review:r56:J055:crosswalk:020",
+   "x": 1075.061,
+   "z": 144.649,
+   "yaw": 20.358,
+   "width": 8.0,
+   "length": 5.0
+  },
+  {
+   "id": "review:r107:J026:crosswalk:east",
+   "copyOf": "review:r56:J055:crosswalk:020",
+   "x": 1083.949,
+   "z": 136.358,
+   "yaw": 351.229,
+   "width": 4.4,
+   "length": 4.0
+  }
+ ],
+ "removeFacilities": [],
+ "disableObjects": [],
+ "splits": [],
+ "attrs": []
+}

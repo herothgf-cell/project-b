@@ -43,6 +43,9 @@ public static class ReviewedMarkSuppression {
   // J074 ramp (2026-11-30 map review J074-3): a bent yellow piece floats on the two ramp lanes beside the
   // island tip; the rest of 610454 runs under the overpass deck. The aerial shows white ramp lane lines only.
   "B2218G610451","B2218G610454",
+  // J026 east of the overpass (2026-11-30 map review J026-2): two yellow V tips and a yellow stroke between the two
+  // NNE ramp lanes, offset from each other; the aerial shows no yellow line on that ground road.
+  "B2218G610297","B2218G610298","B2218G610299","B2218G610305","B2218G610306",
   // J866 north: two source divider tips project onto the sidewalk at the corners.
   "B2218G610358","B2218G610360",
   // J866 south: the generated approach already supplies both edges and its centre.
