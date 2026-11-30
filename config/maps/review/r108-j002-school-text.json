@@ -1,0 +1,44 @@
+{
+ "fromRevision": 107,
+ "toRevision": 108,
+ "lanes": [],
+ "objects": [],
+ "addObjects": [],
+ "facilities": [],
+ "disableLanes": [],
+ "addLanes": [],
+ "nexts": [],
+ "addFacilities": [
+  {
+   "id": "review:r108:J002:schoolText:west-left",
+   "copyOf": "review:r56:J021:line:299",
+   "x": 218.5,
+   "z": 89.7,
+   "yaw": 270.0,
+   "width": 2.6,
+   "length": 4.2
+  },
+  {
+   "id": "review:r108:J002:schoolText:west-right",
+   "copyOf": "review:r56:J021:line:299",
+   "x": 218.5,
+   "z": 92.85,
+   "yaw": 270.0,
+   "width": 2.6,
+   "length": 4.2
+  },
+  {
+   "id": "review:r108:J002:schoolText:east",
+   "copyOf": "review:r56:J021:line:299",
+   "x": 222.5,
+   "z": 82.8,
+   "yaw": 90.0,
+   "width": 2.6,
+   "length": 4.2
+  }
+ ],
+ "removeFacilities": [],
+ "disableObjects": [],
+ "splits": [],
+ "attrs": []
+}
