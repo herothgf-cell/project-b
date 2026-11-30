@@ -1,0 +1,26 @@
+{
+ "fromRevision": 110,
+ "toRevision": 111,
+ "lanes": [],
+ "objects": [],
+ "addObjects": [],
+ "facilities": [],
+ "disableLanes": [],
+ "addLanes": [],
+ "nexts": [],
+ "addFacilities": [
+  {
+   "id": "review:r111:J058:ahead:1",
+   "copyOf": "review:r90:J058:ahead:0",
+   "x": 608.2401,
+   "z": 1368.4378,
+   "yaw": 138.45399475097656,
+   "width": 1.600000023841858,
+   "length": 5.0
+  }
+ ],
+ "removeFacilities": [],
+ "disableObjects": [],
+ "splits": [],
+ "attrs": []
+}
