@@ -46,6 +46,9 @@ public static class ReviewedMarkSuppression {
   // J026 east of the overpass (2026-11-30 map review J026-2): two yellow V tips and a yellow stroke between the two
   // NNE ramp lanes, offset from each other; the aerial shows no yellow line on that ground road.
   "B2218G610297","B2218G610298","B2218G610299","B2218G610305","B2218G610306",
+  // J026 north-west approach under the overpass edge (map review J026-3): white dashed source lines that run inside
+  // the game arterial lanes (0.05..1.1 m from lane centres), doubling the game's own lane dividers.
+  "B2218G610300","B2218G610301","B2218G610302","B2218G610303","B2218G610304",
   // J866 north: two source divider tips project onto the sidewalk at the corners.
   "B2218G610358","B2218G610360",
   // J866 south: the generated approach already supplies both edges and its centre.

@@ -1,0 +1,92 @@
+{
+ "fromRevision": 109,
+ "toRevision": 110,
+ "lanes": [],
+ "objects": [],
+ "addObjects": [],
+ "facilities": [],
+ "disableLanes": [],
+ "addLanes": [],
+ "nexts": [],
+ "addFacilities": [
+  {
+   "id": "review:r110:J028:unmarked:local:11645:16201:11462:16323",
+   "copyOf": "reviewed:pink-east-unmarked:lines:local:8785:940:8785:1578",
+   "x": 1156.206,
+   "z": 1627.493,
+   "yaw": 0.0,
+   "width": 3.8,
+   "length": 1.0,
+   "laneId": "local:11645:16201:11462:16323",
+   "junctionId": "J11723_16107",
+   "axis": 0,
+   "sign": 1,
+   "text": "게임 설정",
+   "range": true,
+   "startAt": 0.0,
+   "endAt": 22.35,
+   "evidence": {
+    "state": "observed",
+    "url": "https://map.kakao.com/?panoid=1211613687&pan=320&zoom=0&map_type=TYPE_MAP&map_attribute=ROADVIEW&urlX=457665.0&urlY=1097055.0",
+    "month": "2026-06",
+    "checkedAt": "2026-11-30",
+    "note": "J028-1 gas-station driveway: roadview 2026-06 shows plain paving, no centre or lane line. startAt/endAt cover the whole stub lineage; width is opposing-lane spacing plus 0.3 m.",
+    "appearanceConfirmed": true,
+    "ruleConfirmed": false
+   }
+  },
+  {
+   "id": "review:r110:J028:unmarked:local:11451:16290:11622:16174",
+   "copyOf": "reviewed:pink-east-unmarked:lines:local:8785:940:8785:1578",
+   "x": 1154.449,
+   "z": 1624.437,
+   "yaw": 0.0,
+   "width": 3.8,
+   "length": 1.0,
+   "laneId": "local:11451:16290:11622:16174",
+   "junctionId": "J11723_16107",
+   "axis": 0,
+   "sign": 1,
+   "text": "게임 설정",
+   "range": true,
+   "startAt": 0.0,
+   "endAt": 20.972,
+   "evidence": {
+    "state": "observed",
+    "url": "https://map.kakao.com/?panoid=1211613687&pan=320&zoom=0&map_type=TYPE_MAP&map_attribute=ROADVIEW&urlX=457665.0&urlY=1097055.0",
+    "month": "2026-06",
+    "checkedAt": "2026-11-30",
+    "note": "J028-1 gas-station driveway: roadview 2026-06 shows plain paving, no centre or lane line. startAt/endAt cover the whole stub lineage; width is opposing-lane spacing plus 0.3 m.",
+    "appearanceConfirmed": true,
+    "ruleConfirmed": false
+   }
+  },
+  {
+   "id": "review:r110:J028:noArrows:local:11451:16290:11622:16174",
+   "copyOf": "reviewed:cyan-north:no-arrows:local:7388:12954:7347:13670",
+   "x": 1154.449,
+   "z": 1624.437,
+   "yaw": 0.0,
+   "width": 3.0,
+   "length": 2.4,
+   "laneId": "local:11451:16290:11622:16174",
+   "junctionId": "J11723_16107",
+   "axis": 0,
+   "sign": 1,
+   "text": "게임 설정",
+   "evidence": {
+    "state": "observed",
+    "url": "https://map.kakao.com/?panoid=1211613687&pan=320&zoom=0&map_type=TYPE_MAP&map_attribute=ROADVIEW&urlX=457665.0&urlY=1097055.0",
+    "month": "2026-06",
+    "checkedAt": "2026-11-30",
+    "note": "J028-1 gas-station driveway: roadview 2026-06 shows no direction arrows. Movement unchanged.",
+    "appearanceConfirmed": true,
+    "ruleConfirmed": false
+   }
+  }
+ ],
+ "removeFacilities": [],
+ "disableObjects": [],
+ "splits": [],
+ "attrs": []
+}

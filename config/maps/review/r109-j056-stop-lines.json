@@ -1,0 +1,43 @@
+{
+ "fromRevision": 108,
+ "toRevision": 109,
+ "lanes": [],
+ "objects": [],
+ "addObjects": [],
+ "facilities": [],
+ "disableLanes": [],
+ "addLanes": [],
+ "nexts": [],
+ "addFacilities": [
+  {
+   "id": "review:r109:J056:west:stopLine",
+   "copyOf": "reviewed:J5057-N:stop",
+   "x": 564.523,
+   "z": 1701.966,
+   "yaw": 118.863,
+   "width": 7.0,
+   "length": 0.4,
+   "junctionId": "J5852_16963",
+   "axis": 0,
+   "sign": 1,
+   "text": "게임 설정"
+  },
+  {
+   "id": "review:r109:J056:east:stopLine",
+   "copyOf": "reviewed:J5057-N:stop",
+   "x": 607.389,
+   "z": 1691.474,
+   "yaw": 299.378,
+   "width": 7.0,
+   "length": 0.4,
+   "junctionId": "J5852_16963",
+   "axis": 0,
+   "sign": -1,
+   "text": "게임 설정"
+  }
+ ],
+ "removeFacilities": [],
+ "disableObjects": [],
+ "splits": [],
+ "attrs": []
+}
