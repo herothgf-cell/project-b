@@ -40,6 +40,9 @@ public static class ReviewedMarkSuppression {
   // J866 west/east: short imported kerb and median pieces among the repainted lanes.
   "B2218G612700","B2218G610361","B222BC004821","B222BC004820",
   "B2218G610430","B222BC004273","B222BC004267",
+  // J074 ramp (2026-11-30 map review J074-3): a bent yellow piece floats on the two ramp lanes beside the
+  // island tip; the rest of 610454 runs under the overpass deck. The aerial shows white ramp lane lines only.
+  "B2218G610451","B2218G610454",
   // J866 north: two source divider tips project onto the sidewalk at the corners.
   "B2218G610358","B2218G610360",
   // J866 south: the generated approach already supplies both edges and its centre.

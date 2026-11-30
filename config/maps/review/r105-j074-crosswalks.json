@@ -1,0 +1,44 @@
+{
+ "fromRevision": 104,
+ "toRevision": 105,
+ "lanes": [],
+ "objects": [],
+ "addObjects": [],
+ "facilities": [],
+ "disableLanes": [],
+ "addLanes": [],
+ "nexts": [],
+ "addFacilities": [
+  {
+   "id": "review:r105:J074:crosswalk:connector",
+   "copyOf": "review:r56:J055:crosswalk:020",
+   "x": 1072.994,
+   "z": 82.848,
+   "yaw": 84.876,
+   "width": 6.0,
+   "length": 4.0
+  },
+  {
+   "id": "review:r105:J074:crosswalk:arterial",
+   "copyOf": "review:r56:J055:crosswalk:020",
+   "x": 1075.5,
+   "z": 120.8,
+   "yaw": 115.907,
+   "width": 23.346,
+   "length": 5.0
+  },
+  {
+   "id": "review:r105:J074:crosswalk:ramp",
+   "copyOf": "review:r56:J055:crosswalk:020",
+   "x": 1063.331,
+   "z": 113.218,
+   "yaw": 20.34,
+   "width": 8.0,
+   "length": 4.0
+  }
+ ],
+ "removeFacilities": [],
+ "disableObjects": [],
+ "splits": [],
+ "attrs": []
+}
