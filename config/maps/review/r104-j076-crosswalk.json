@@ -1,0 +1,26 @@
+{
+ "fromRevision": 103,
+ "toRevision": 104,
+ "lanes": [],
+ "objects": [],
+ "addObjects": [],
+ "facilities": [
+  {
+   "id": "review:r103:J076:crosswalk:arterial",
+   "text": "게임 설정",
+   "x": 1044.825,
+   "z": 173.413,
+   "yaw": 103.21600341796875,
+   "width": 13.0,
+   "length": 5.0
+  }
+ ],
+ "disableLanes": [],
+ "addLanes": [],
+ "nexts": [],
+ "addFacilities": [],
+ "removeFacilities": [],
+ "disableObjects": [],
+ "splits": [],
+ "attrs": []
+}

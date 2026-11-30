@@ -1,0 +1,35 @@
+{
+ "fromRevision": 102,
+ "toRevision": 103,
+ "lanes": [],
+ "objects": [],
+ "addObjects": [],
+ "facilities": [],
+ "disableLanes": [],
+ "addLanes": [],
+ "nexts": [],
+ "addFacilities": [
+  {
+   "id": "review:r103:J076:crosswalk:connector",
+   "copyOf": "review:r56:J055:crosswalk:020",
+   "x": 1048.391,
+   "z": 197.55,
+   "yaw": 263.862,
+   "width": 7.0,
+   "length": 4.0
+  },
+  {
+   "id": "review:r103:J076:crosswalk:arterial",
+   "copyOf": "review:r56:J055:crosswalk:020",
+   "x": 1039.6,
+   "z": 170.8,
+   "yaw": 103.216,
+   "width": 27.118,
+   "length": 5.0
+  }
+ ],
+ "removeFacilities": [],
+ "disableObjects": [],
+ "splits": [],
+ "attrs": []
+}

@@ -1,0 +1,62 @@
+{
+ "fromRevision": 101,
+ "toRevision": 102,
+ "lanes": [],
+ "objects": [],
+ "addObjects": [],
+ "facilities": [
+  {
+   "id": "review:r55:J6199_11987:a0:s1:crosswalk",
+   "text": "자전거횡단도:바깥쪽",
+   "x": 607.911,
+   "z": 1208.612,
+   "yaw": 127.66999816894531,
+   "width": 38.70000076293945,
+   "length": 8.0
+  },
+  {
+   "id": "review:r55:J6199_11987:a0:s-1:crosswalk",
+   "text": "자전거횡단도:바깥쪽",
+   "x": 630.802,
+   "z": 1190.525,
+   "yaw": 307.6700134277344,
+   "width": 40.0,
+   "length": 8.0
+  }
+ ],
+ "disableLanes": [],
+ "addLanes": [],
+ "nexts": [],
+ "addFacilities": [
+  {
+   "id": "review:r102:J013:a0:s1:stopLine",
+   "copyOf": "reviewed:J5057-N:stop",
+   "x": 595.747,
+   "z": 1204.694,
+   "yaw": 127.67,
+   "width": 19.7,
+   "length": 0.4,
+   "junctionId": "J6199_11987",
+   "axis": 0,
+   "sign": 1,
+   "text": "게임 설정"
+  },
+  {
+   "id": "review:r102:J013:a0:s-1:stopLine",
+   "copyOf": "reviewed:J5057-N:stop",
+   "x": 642.47,
+   "z": 1194.028,
+   "yaw": 307.67,
+   "width": 19.7,
+   "length": 0.4,
+   "junctionId": "J6199_11987",
+   "axis": 0,
+   "sign": -1,
+   "text": "게임 설정"
+  }
+ ],
+ "removeFacilities": [],
+ "disableObjects": [],
+ "splits": [],
+ "attrs": []
+}
