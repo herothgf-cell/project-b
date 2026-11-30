@@ -1,0 +1,35 @@
+{
+ "fromRevision": 99,
+ "toRevision": 100,
+ "lanes": [],
+ "objects": [],
+ "addObjects": [],
+ "facilities": [],
+ "disableLanes": [],
+ "addLanes": [],
+ "nexts": [],
+ "addFacilities": [
+  {
+   "id": "review:r100:J024:centre:0:1",
+   "copyOf": "review:r59:J002:centre:90:1",
+   "x": 508.4,
+   "z": 202.2,
+   "yaw": 0.0,
+   "width": 3.0,
+   "length": 28.02
+  },
+  {
+   "id": "review:r100:J024:centre:0:2",
+   "copyOf": "review:r59:J002:centre:90:1",
+   "x": 508.4,
+   "z": 230.2,
+   "yaw": 0.0,
+   "width": 3.0,
+   "length": 28.02
+  }
+ ],
+ "removeFacilities": [],
+ "disableObjects": [],
+ "splits": [],
+ "attrs": []
+}
