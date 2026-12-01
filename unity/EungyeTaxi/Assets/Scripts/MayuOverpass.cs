@@ -16,8 +16,80 @@ public static class MayuOverpass {
         return DeckHeight * Mathf.SmoothStep(0, 1, t);
     }
 
+    // J030 (2026-12-02, map review J030-1~4, map r125): further north the same corridor crosses 건지물길 at J14455
+    // on a bridge (Kakao roadview 2026-06: 4.5 m clearance sign); the east-west road runs under it. The main line's
+    // lanes (NGII 232 / 1374 families) rise over a 18 m flat top and 82 m ramps either side; a deck road with
+    // parapets and a central barrier is drawn over the at-grade surface.
+    public const string NorthRoadId = "37612023:A0020000:1374:0", NorthDeckId = "mayu:j030:deck", NorthJunction = "J14455_13437";
+    static readonly Vector2 NorthCentre = new Vector2(1447f, 1344f), NorthAxis = new Vector2(.378f, .926f).normalized;
+    const float NorthDeckHeight = 5.6f, NorthFlat = 18f, NorthRamp = 100f, NorthHalf = 14f;
+
+    public static float NorthHeight(float x, float z) {
+        var r = new Vector2(x, z) - NorthCentre;
+        float along = Mathf.Abs(Vector2.Dot(r, NorthAxis)), across = Mathf.Abs(r.x * NorthAxis.y - r.y * NorthAxis.x);
+        if (across > NorthHalf || along >= NorthRamp) return 0;
+        return NorthDeckHeight * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(NorthRamp, NorthFlat, along));
+    }
+
+    // points every `step` metres, so a long sparse lane follows the ramp profile
+    static MapPoint[] Dense(MapPoint[] points, float step) {
+        var output = new List<MapPoint> { points[0] };
+        for (int i = 1; i < points.Length; i++) {
+            var a = points[i-1]; var b = points[i];
+            int n = Mathf.Max(1, Mathf.CeilToInt(Vector2.Distance(new Vector2(a.x,a.z), new Vector2(b.x,b.z)) / step));
+            for (int k = 1; k < n; k++) {
+                float t = (float)k / n;
+                output.Add(new MapPoint { x = Mathf.Lerp(a.x,b.x,t), z = Mathf.Lerp(a.z,b.z,t), elevation = Mathf.Lerp(a.elevation,b.elevation,t) });
+            }
+            output.Add(b);
+        }
+        return output.ToArray();
+    }
+
+    static bool NearNorth(MapPoint[] points) {
+        for (int i = 0; i < points.Length; i++) {
+            var p = new Vector2(points[i].x, points[i].z);
+            if (Vector2.Distance(p, NorthCentre) < NorthRamp + 40) return true;
+            if (i > 0) {
+                var a = new Vector2(points[i-1].x, points[i-1].z); var d = p - a; float l2 = d.sqrMagnitude;
+                float t = l2 < 1e-6f ? 0 : Mathf.Clamp01(Vector2.Dot(NorthCentre - a, d) / l2);
+                if (Vector2.Distance(a + d * t, NorthCentre) < NorthRamp + 40) return true;
+            }
+        }
+        return false;
+    }
+
+    static void ApplyNorth(MapData map) {
+        var road = Array.Find(map.roads, r => r.id == NorthRoadId);
+        if (road == null) return;
+        // only once the at-grade junction is gone (map r125 clears rule J14455_13437 and retires its turns); the
+        // baseline map still joins the main line to 건지물길 at grade
+        if (Array.Exists(map.hdEdges, e => !e.disabled && e.ruleId == NorthJunction)) return;
+        foreach (var edge in map.hdEdges) {
+            if (edge.disabled || edge.sourceId == null || edge.points == null) continue;
+            var ids = edge.sourceId.Split(',');
+            if (Array.IndexOf(ids, NorthRoadId) < 0 && Array.IndexOf(ids, RoadId) < 0) continue;
+            if (!NearNorth(edge.points)) continue;
+            edge.points = Dense(edge.points, 2f);
+            foreach (var p in edge.points) p.elevation += NorthHeight(p.x, p.z);
+        }
+        var dense = Dense(road.points, 2f);
+        int first = Array.FindIndex(dense, p => NorthHeight(p.x, p.z) > 0), last = Array.FindLastIndex(dense, p => NorthHeight(p.x, p.z) > 0);
+        if (first < 0) return;
+        first = Mathf.Max(0, first - 1); last = Mathf.Min(dense.Length - 1, last + 1);
+        var deck = new MapPoint[last - first + 1];
+        for (int i = 0; i < deck.Length; i++) {
+            var p = dense[first + i];
+            deck[i] = new MapPoint { x = p.x, z = p.z, elevation = p.elevation + NorthHeight(p.x, p.z) };
+        }
+        var roads = new List<MapRoad>(map.roads);
+        roads.Add(new MapRoad { id = NorthDeckId, name = "마유로 건지물길 고가", lanes = 4, oneWay = 0, width = road.width, suppressPaint = true, points = deck });
+        map.roads = roads.ToArray();
+    }
+
     public static void Apply(MapData map) {
         if (map.mapId != "eungye" || map.hdEdges == null || map.roads == null) return;
+        ApplyNorth(map);
         var road = Array.Find(map.roads, r => r.id == RoadId);
         if (road == null) return;
         foreach (var p in road.points) p.elevation += Height(p.z);
@@ -100,8 +172,18 @@ public static class MayuOverpass {
                           sign < 0 ? -half+.32f : half, .72f);
                 }
             }
-            Strip(yellow, a, b, sideA, sideB, -.20f, -.08f, .012f);
-            Strip(yellow, a, b, sideA, sideB, .08f, .20f, .012f);
+            if (road.id == NorthDeckId && Mathf.Max(a.y,b.y) > .1f) {
+                // J030-3: central barrier between the two directions on the bridge
+                var top = Vector3.up * .81f;
+                Quad(concrete, a - sideA*.25f, b - sideB*.25f, b - sideB*.25f + top, a - sideA*.25f + top, true);
+                Quad(concrete, a + sideA*.25f, b + sideB*.25f, b + sideB*.25f + top, a + sideA*.25f + top);
+                Strip(concrete, a, b, sideA, sideB, -.25f, .25f, .81f);
+                Strip(yellow, a, b, sideA, sideB, -.42f, -.30f, .012f);
+                Strip(yellow, a, b, sideA, sideB, .30f, .42f, .012f);
+            } else {
+                Strip(yellow, a, b, sideA, sideB, -.20f, -.08f, .012f);
+                Strip(yellow, a, b, sideA, sideB, .08f, .20f, .012f);
+            }
             world.CentreLines?.Add(a,b);
             float length = Vector3.Distance(a,b);
             foreach (int sign in new[]{-1,1}) {
