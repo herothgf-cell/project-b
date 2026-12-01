@@ -18,8 +18,10 @@ public static class DailyRoadConstruction {
  public sealed class Site {public readonly string laneId,road,place;public Site(string laneId,string road,string place){this.laneId=laneId;this.road=road;this.place=place;}}
  public static readonly Site[] Sites={
   new Site("local:5427:14252:4512:13708:part:1","계수로","은계중교"),
-  new Site("local:3323:12871:2647:12412:part:1","대은로","우석타워"),
-  new Site("local:4457:13181:5915:11994:part:1","은계로","은행우남아파트"),
+  // 2026-12-02: map r114 (Daeeun-ro signalised junction) cut the Daeeun-ro lane to 8.8 m; replaced.
+  new Site("local:8218:6563:8012:9449:part:1","은계로","제일풍경채더숲아파트"),
+  // 2026-12-02: after map r113 (J4396 lanes) closing the 은행우남 lane left its feeder without another way; replaced.
+  new Site("local:6118:12259:4679:13430:part:1","은계로","우평라비엔"),
   new Site("local:1149:5713:2360:7756:part:1","은행로","은행푸르지오4차"),
   new Site("local:7737:9374:7933:6566:part:1","은계로","우미린더퍼스트"),
   new Site("editor:segment:bG9jYWw6ODI2NTo2MzA1OjkwNTY6MTA4NTE:r43-58-east-gate-outer","은계중앙로","은계네이처포레"),
