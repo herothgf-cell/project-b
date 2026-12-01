@@ -240,7 +240,7 @@ flowchart LR
 | 데이터 | 조건 정의(가중치·승객 가중치·도로 변경) | `ContentTuning` 프로필 신규 키 `day.condition.*` |
 | 수요 | `Weight(region, phase, destination)`에 조건 배수 | `PassengerDemandPolicy.cs`, `SimulationDemandClock.cs` |
 | 승객 | 특성 선택 가중치 | `PassengerBehavior.cs` |
-| 도로 | 공사 구간 on/off | 기존 48번 공사 구간 연결 재사용 |
+| 도로 | 공사 구간 on/off | 은계 7곳 순환(5일마다)·차로 통제·공사 소품(2026-11-28 구현, 지점은 배포 r122 기준. [공사 소품](../work-history/2026-11-28-construction-zone-props.md) · [지점 교체](../work-history/2026-12-02-construction-sites-after-map-r114.md)) |
 | 저장 | 일차별 카드 기록 | 캠페인 저장 |
 | 툴 | 콘텐츠 관리 툴에 카드 편집 | content tool |
 

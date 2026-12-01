@@ -182,14 +182,17 @@ class Renderer:
         out.append("</tr></thead><tbody>")
         for r in rows[2:]:
             cells = split_row(r)
-            attr, rendered = "", []
+            kinds, tagged, rendered = [], False, []
             for i, c in enumerate(cells):
                 content = inline(c, self.ctx)
                 if hook:
                     content, extra = hook(header, i, c, content)
-                    attr = attr or extra
+                    if extra is not None:
+                        tagged = True
+                        kinds += [k for k in extra if k not in kinds]
                 al = aligns[i] if i < len(aligns) and aligns[i] else ""
                 rendered.append('<td%s>%s</td>' % (' style="text-align:%s"' % al if al else "", content))
+            attr = ' data-st="%s"' % " ".join(kinds) if tagged else ""
             out.append("<tr%s>%s</tr>" % (attr, "".join(rendered)))
         out.append("</tbody></table></div>")
         return "\n".join(out)
@@ -385,43 +388,53 @@ btns.forEach(b=>b.addEventListener('click',()=>{
 }));
 """
 
-# INDEX의 상태 칸 배지. 위에서부터 먼저 맞는 것을 쓴다.
-BADGES = [
-    ("구현·배포", "ok", "구현·배포"), ("구현·소스", "src", "구현·소스"), ("진행 중", "prog", "진행 중"),
-    ("미결", "wait", "미결"), ("결정 대기", "wait", "결정 대기"), ("승인 전", "wait", "승인 전"),
-    ("대기", "wait", "대기"), ("보류", "hold", "보류"), ("제외", "hold", "제외"), ("보관", "hold", "보관"),
-    ("개선 필요", "fix", "개선 필요"), ("미확인", "fix", "미확인"), ("실패", "fix", "실패"),
+# INDEX의 상태 칸은 셋 중 하나다: 구현 / 미구현 / 보류·제외. 위에서부터 처음 맞는 것 하나만 쓴다
+# ("미구현"이 "구현"보다 먼저 와야 한다). "남은 확인" 칸이 비어 있지 않으면 확인 남음(fix)을 더한다.
+STATUS = [
+    ("미구현", "wait", "미구현"), ("보류", "hold", "보류"), ("제외", "hold", "제외"), ("취소", "hold", "취소"),
+    ("보관", "hold", "보관"), ("구현", "ok", "구현"),
 ]
+NONE_LEFT = ("", "—", "-", "없음")
+FIX_LABEL = "확인 남음"
+
+
+def status_kind(raw):
+    for key, kind, label in STATUS:
+        if key in raw:
+            return kind, label
+    return None, None
 
 
 def index_row_hook(header, i, raw, rendered):
-    if i >= len(header) or header[i] not in ("상태", "처리"):
-        return rendered, ""
-    kinds, pills = [], []
-    for key, kind, label in BADGES:
-        if key in raw and kind not in kinds:
-            kinds.append(kind)
-            pills.append('<span class="st %s">%s</span>' % (kind, label))
-    if not kinds:
-        return rendered, ' data-st=""'
-    return "".join(pills) + "<br>" + rendered, ' data-st="%s"' % " ".join(kinds)
+    if i >= len(header):
+        return rendered, None
+    if header[i] == "상태":
+        kind, label = status_kind(raw)
+        if not kind:
+            return rendered, []
+        return '<span class="st %s">%s</span> ' % (kind, label) + rendered, [kind]
+    if header[i] == "남은 확인":
+        if raw.strip() in NONE_LEFT:
+            return rendered, []
+        return '<span class="st fix">%s</span> ' % FIX_LABEL + rendered, ["fix"]
+    return rendered, None
 
 
 def index_heading_hook(text):
     if text.strip() != "상태 표기":
         return ""
     return '<div class="legend">%s</div>' % "".join('<span class="st %s">%s</span>' % kv for kv in [
-        ("ok", "구현·배포"), ("src", "구현·소스"), ("prog", "진행 중"), ("wait", "미결"), ("hold", "보류·제외"), ("fix", "개선 필요")])
+        ("ok", "구현"), ("wait", "미구현"), ("hold", "보류·제외"), ("fix", FIX_LABEL)])
 
 
-# ---------------------------------------------------------------- 개선 필요 표시
-# INDEX의 "항목 | 기획 위치 | 상태 | 근거" 표에서 상태가 개선 필요(INDEX 필터의 fix와 같은 기준)인 줄을
+# ---------------------------------------------------------------- 확인 남음 표시
+# INDEX의 "항목 | 기획 위치 | 상태 | 남은 확인 | 근거" 표에서 남은 확인이 비어 있지 않은 줄을
 # 기획 위치 링크가 가리키는 문서의 장 제목 아래에 표시한다. 기준은 INDEX 하나다.
 MD_LINK = re.compile(r"\[((?:[^\[\]]|\[[^\]]*\])*)\]\(([^)\s]+)\)")
 
 
 def is_fix(raw):
-    return any(key in raw for key, kind, _ in BADGES if kind == "fix")
+    return raw.strip() not in NONE_LEFT
 
 
 def rebase_links(md, from_dir, to_dir):
@@ -452,11 +465,14 @@ def collect_fix_notes(index_text, all_paths):
             continue
         if re.match(r"^\s*\|[\s:|-]+\|\s*$", line):
             continue
-        if len(header) < 4 or header[1] != "기획 위치":
+        if len(header) < 5 or header[1] != "기획 위치" or "남은 확인" not in header:
             continue
         cells = [c.strip() for c in split_row(line)]
-        if len(cells) < 4 or not is_fix(cells[2]):
+        ci_st, ci_left = header.index("상태"), header.index("남은 확인")
+        ci_ev = header.index("근거") if "근거" in header else len(header) - 1
+        if len(cells) < len(header) or not is_fix(cells[ci_left]):
             continue
+        status = "%s · %s" % (cells[ci_st], cells[ci_left])
         seen = set()
         for m in MD_LINK.finditer(cells[1]):
             path, _, frag = m.group(2).partition("#")
@@ -465,13 +481,13 @@ def collect_fix_notes(index_text, all_paths):
                 continue
             seen.add((tgt, frag))
             notes.setdefault(tgt, []).append({"frag": urllib.parse.unquote(frag), "item": cells[0],
-                                              "status": cells[2], "evidence": cells[3]})
+                                              "status": status, "evidence": cells[ci_ev]})
     return notes
 
 
 def note_li(n, path, ctx):
     d = os.path.dirname(path)
-    return "<li><b>%s</b> — %s<br><span class=\"more\">근거·남은 것: %s</span></li>" % (
+    return "<li><b>%s</b> — %s<br><span class=\"more\">근거: %s</span></li>" % (
         inline(rebase_links(n["item"], CD, d), ctx), inline(rebase_links(n["status"], CD, d), ctx),
         inline(rebase_links(n["evidence"], CD, d), ctx))
 
@@ -502,16 +518,16 @@ def apply_fix_notes(body, notes, path, ctx):
         hm = re.search(r'<h([1-6]) id="%s">' % re.escape(hid), body)
         close = body.find("</h%s>" % hm.group(1), hm.end())
         titles[hid] = re.sub(r"<[^>]+>", "", body[hm.end():close]).strip()
-        box = '<div class="fixnote"><span class="st fix">개선 필요</span> %d건 · <a href="%s">기획서 목록에서 보기</a><ul>%s</ul></div>' % (
+        box = '<div class="fixnote"><span class="st fix">' + FIX_LABEL + '</span> %d건 · <a href="%s">기획서 목록에서 보기</a><ul>%s</ul></div>' % (
             len(by_head[hid]), index_href, "".join(note_li(n, path, ctx) for n in by_head[hid]))
-        body = body[:close] + '<span class="st fix">개선 필요</span>' + body[close:close + 5] + "\n" + box + body[close + 5:]
+        body = body[:close] + '<span class="st fix">' + FIX_LABEL + '</span>' + body[close:close + 5] + "\n" + box + body[close + 5:]
     if loose:
-        body = '<div class="fixnote"><span class="st fix">개선 필요</span> 문서 전체 %d건 · <a href="%s">기획서 목록에서 보기</a><ul>%s</ul></div>\n' % (
+        body = '<div class="fixnote"><span class="st fix">' + FIX_LABEL + '</span> 문서 전체 %d건 · <a href="%s">기획서 목록에서 보기</a><ul>%s</ul></div>\n' % (
             len(loose), index_href, "".join(note_li(n, path, ctx) for n in loose)) + body
     links = ['<a href="#%s">%s</a>' % (hid, html.escape(titles[hid])) for hid in order]
     if loose:
         links.insert(0, "문서 전체 %d건" % len(loose))
-    summary = '<p class="fixsum"><span class="st fix">개선 필요 %d건</span> %s <span class="more">(<a href="%s">기획서 목록</a> 기준)</span></p>' % (
+    summary = '<p class="fixsum"><span class="st fix">' + FIX_LABEL + ' %d건</span> %s <span class="more">(<a href="%s">기획서 목록</a> 기준)</span></p>' % (
         len(notes), " · ".join(links), index_href)
     return body, set(order), summary
 
@@ -570,16 +586,16 @@ def page(path, text, all_paths, texts, fix_notes=None):
     if len(r.toc) >= 3 and not is_index:
         toc = '<details class="toc"%s><summary>목차 (%d)</summary><ol>%s</ol></details>' % (
             " open" if len(r.toc) <= 14 else "", len([t for t in r.toc if t[0] == 2]) or len(r.toc),
-            "".join('<li class="l%d"><a href="#%s">%s</a>%s</li>' % (lv, hid, html.escape(t), '<span class="fx">● 개선 필요</span>' if hid in fixed else "")
+            "".join('<li class="l%d"><a href="#%s">%s</a>%s</li>' % (lv, hid, html.escape(t), '<span class="fx">● %s</span>' % FIX_LABEL if hid in fixed else "")
                     for lv, hid, t in r.toc))
     filt = ""
     if is_index:
         filt = '<div class="filter">%s</div>' % "".join(
             '<button data-k="%s"%s>%s</button>' % (k, ' class="on"' if k == "all" else "", l) for k, l in [
-                ("all", "전체"), ("ok", "구현·배포"), ("prog", "진행 중"), ("wait", "미결"), ("fix", "개선 필요"), ("hold", "보류·제외")])
+                ("all", "전체"), ("ok", "구현"), ("wait", "미구현"), ("hold", "보류·제외"), ("fix", FIX_LABEL)])
         toc = '<details class="toc" open><summary>바로 가기</summary><ol>%s</ol></details>' % "".join(
             '<li class="l%d"><a href="#%s">%s</a></li>' % (lv, hid, html.escape(t)) for lv, hid, t in r.toc
-            if lv == 2 or re.match(r"^[A-I]\.", t))
+            if lv == 2 or re.match(r"^[A-Z]\.", t))
 
     prev_p, next_p = neighbours(path, all_paths)
     foot = ""
@@ -642,7 +658,7 @@ def main(argv):
         written += 1
     print("wrote %d html files%s" % (written, " from " + rev if rev else ""))
     for p in sorted(fix_notes):
-        print("개선 필요 %s: %d" % (p, len(fix_notes[p])))
+        print(FIX_LABEL + " %s: %d" % (p, len(fix_notes[p])))
     for s in skipped:
         print("skipped (uncommitted changes):", s)
 
