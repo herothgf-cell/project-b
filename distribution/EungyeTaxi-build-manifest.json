@@ -1,10 +1,10 @@
 {
-  "sourceCommit": "fc5dbd65",
+  "sourceCommit": "a7b327cd",
   "unity": "2022.3.62f2",
   "region": "eungye",
   "entrypoint": "builds/EungyeTaxi/EungyeTaxi.exe",
   "validatedOn": "2026-12-01",
-  "totalBytes": 117868471,
+  "totalBytes": 117950420,
   "validation": {
     "build": "PrototypeBuild.BuildEasyRoadMapEditor exit 0",
     "modelSuites": 23,
@@ -38,17 +38,17 @@
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/boot.config",
       "bytes": 164,
-      "sha256": "a9198f2e0fe5ca5a1b2b1a99e271b60710037a070f7b7aab10e1b8fbba346165"
+      "sha256": "425e44d2b68e394be066e9ffdb77ce6c1bda0eedc388b835cf02bdc0ee88f52e"
     },
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/globalgamemanagers",
-      "bytes": 67188,
-      "sha256": "474877dd64f56f02db1cf25bdcbfdcbf7ca44b2e095c068a6c645a98c9cb2437"
+      "bytes": 67276,
+      "sha256": "4f5a348feba708b3fa5ad7d98cef5dd22f2411f347781edc681e206c9f8f9093"
     },
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/globalgamemanagers.assets",
-      "bytes": 126880,
-      "sha256": "04dd4e726269303653bfd3556c77d1263dc1efe20137b3108ed1425bcd8bd573"
+      "bytes": 127088,
+      "sha256": "5969ac577ff2c9a1cbd57999c5ff5d02e9f93d47bd1bda7b417a0cb907f1d9d6"
     },
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/globalgamemanagers.assets.resS",
@@ -58,12 +58,12 @@
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/level0",
       "bytes": 1140,
-      "sha256": "68a5ce0dedd76cf21468b16ab617a16bec72882d4b96d7a1476c9c02d1c222f9"
+      "sha256": "37b10bf11801ec58406caea197caf8754d3a459ce12ad61ef777a7ff42863696"
     },
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/Managed/Assembly-CSharp.dll",
-      "bytes": 3702272,
-      "sha256": "b95f79aa1e472da64866407fa1e0927f036569480ee3fe2ffe4f21cc563e8ae3"
+      "bytes": 3730432,
+      "sha256": "6dcdd879b52b193661ea0e0ec1b3c242e1b6b7d3b94252a86770439b1a7e9aec"
     },
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/Managed/MCPForUnity.Runtime.dll",
@@ -572,8 +572,8 @@
     },
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/resources.assets",
-      "bytes": 26884000,
-      "sha256": "403072001a0f5298f47ff3e5f38f2ce0cc2d860cbeef18d242a44b9bba0bee89"
+      "bytes": 26937216,
+      "sha256": "d651bf09e82ebc82be99f51480b03cb1824d1440328ea78878d91c08d940601b"
     },
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/resources.assets.resS",
@@ -597,8 +597,8 @@
     },
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/RuntimeInitializeOnLoads.json",
-      "bytes": 14507,
-      "sha256": "82309316d518cd32babb4a0014ccf03720f83c2b50b285992128121688594cfb"
+      "bytes": 14784,
+      "sha256": "e79cd82c96f75d683533bacb10bc9e75dc60e5474bc9ad3735cc1f0ab1c21b10"
     },
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/ScriptingAssemblies.json",
@@ -608,7 +608,7 @@
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/sharedassets0.assets",
       "bytes": 7624,
-      "sha256": "ff9c1b6d46e28f217a6a1b6e28184ad038fb445940d3547817c0c29344059095"
+      "sha256": "8300e1cd1cd0c3843dd795799129c9ff8ee7398ec21d61d64758fabb69aca59d"
     },
     {
       "path": "builds/EungyeTaxi/MonoBleedingEdge/EmbedRuntime/mono-2.0-bdwgc.dll",
@@ -713,7 +713,7 @@
     {
       "path": "builds/EungyeTaxi/project-map-build.json",
       "bytes": 177,
-      "sha256": "3acc8b2bd96080c97e6de43705adfd99d2030f47ce4d7b4d313ac79f0c2d2bfd"
+      "sha256": "4415d5395423d67cc0a6f59b56fe7d4de86f8080202b7324d4bf1d81a74eec86"
     },
     {
       "path": "builds/EungyeTaxi/ThirdPartyNotices/mchrbn-unity-traffic-simulation-MIT.txt",
@@ -753,8 +753,8 @@
   ],
   "projectMap": {
     "path": "config/maps/project/eungye.project.json",
-    "contentHash": "ac1bac80233e07ace02778e5d34baebfca59c7254e15cf7cd14cad01205ccac1",
-    "bytes": 26246801,
-    "sha256": "4184586411208fbc413ef8fca21cc87df6997cd1fb0d21cbc30399a145a4ebc6"
+    "contentHash": "63a3e7d76b94db26fdfa790d9ad04e78ddc689de4a16229cc936afa22af58cf9",
+    "bytes": 26470617,
+    "sha256": "7530c783770b52e6dbbd1f924e733797a70c75dc8dcf811724e8961c0edcfa6c"
   }
 }
