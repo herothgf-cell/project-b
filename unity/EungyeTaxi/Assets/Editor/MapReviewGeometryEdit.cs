@@ -20,6 +20,8 @@ public static class MapReviewGeometryEdit {
  [Serializable] class Patch {public int fromRevision,toRevision;public LaneSet[] lanes;public ObjectSet[] objects;public ObjectAdd[] addObjects;public FacilitySet[] facilities;
   // signal programs of new reviewed signalised junctions (2026-12-01, tools/map_review_r114_plan.py)
   public RoadMapSignalProgram[] addSignals;
+  // whole-program replacement of an existing program, matched by junctionId (2026-12-01, tools/map_review_r115_plan.py)
+  public RoadMapSignalProgram[] setSignals;
   // lane-count edits (tools/map_lane_edit.py): retire lanes (DeleteLane also drops their facilities and signal
   // bindings), add lanes copied from an existing one, replace exits. Applied after the geometry sets above.
   public string[] disableLanes,disableObjects;public LaneSplit[] splits;public LaneAttr[] attrs;public LaneAdd[] addLanes;public LaneNext[] nexts;public FacilityAdd[] addFacilities;public string[] removeFacilities;}
@@ -65,6 +67,7 @@ public static class MapReviewGeometryEdit {
   }
   ApplyLanes(d,plan);facilities=d.facilities.ToDictionary(f=>f.id);
   foreach(var program in plan.addSignals??new RoadMapSignalProgram[0]){Require(program!=null&&!string.IsNullOrEmpty(program.junctionId)&&!d.signals.Any(x=>x.junctionId==program.junctionId),"signal program "+program?.junctionId);d.signals=d.signals.Append(program).ToArray();}
+  foreach(var program in plan.setSignals??new RoadMapSignalProgram[0]){int i=Array.FindIndex(d.signals,x=>x!=null&&x.junctionId==program?.junctionId);Require(program!=null&&i>=0,"missing signal program "+program?.junctionId);d.signals[i]=program;}
   foreach(var a in plan.addFacilities??new FacilityAdd[0]){
    RoadMapFacility src;Require(facilities.TryGetValue(a.copyOf,out src),"missing source facility "+a.copyOf);Require(!facilities.ContainsKey(a.id),"duplicate facility "+a.id);
    var f=JsonUtility.FromJson<RoadMapFacility>(JsonUtility.ToJson(src));f.id=a.id;f.x=a.x;f.z=a.z;f.yaw=a.yaw;f.width=a.width;f.length=a.length;if(!string.IsNullOrEmpty(a.type))f.type=a.type;if(!string.IsNullOrEmpty(a.junctionId)){f.junctionId=a.junctionId;f.axis=a.axis;if(a.sign!=0)f.sign=a.sign;f.text=a.text??"";if(a.evidence!=null&&!string.IsNullOrEmpty(a.evidence.state))f.evidence=a.evidence;}if(!string.IsNullOrEmpty(a.laneId)){Require(d.lanes.Any(l=>l.id==a.laneId&&!l.disabled),"facility lane "+a.laneId);f.laneId=a.laneId;}
