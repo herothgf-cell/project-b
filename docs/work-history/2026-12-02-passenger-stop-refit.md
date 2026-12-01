@@ -44,6 +44,17 @@
 - 은계 상가 앞 승강장은 원래 자리 근처의 차로가 30 m보다 짧은 조각으로 나뉘어, 같은 연석을 따라 89 m 앞으로 옮겨 작은 칸이 됐다. 지금 위치는 (790, 696)이다.
 - 승강장 이름과 `eungye-taxi-ranks.json`은 그대로다.
 
+### 남은 2곳 (같은 날, 사용자 요청 "2곳도 고쳐줘")
+
+| 지점 | 원인 | 새 자리 |
+|---|---|---|
+| EG-GAME-11 | r86 교차로가 원래 자리(198, 388)에 생겨 차로가 거기서 끊겼다. 이 차로를 쓰는 지점은 항상 "나뉜 차로 연결이 바뀜"으로 떨어진다 | 교차로 북쪽 바깥 차로 `reviewed:P02:NB:right-approach` @ 11.5, 53.5 m 이동, 작은 칸 |
+| S01-B (S01 반대편 짝) | 원래 승하차 칸 자리가 막혔다("bay obstructed") | 같은 차로 `local:2123:4953:4780:4331` @ 202.5, 122 m 이동, 작은 칸, 칸 깊이 5.5 → 6.7 m. S01과의 짝 검사도 통과했다 |
+
+- 도구에 세 번째 탐색을 더했다. 원래 차로에서 앞뒤 4칸까지 이어진 차로 중 같은 방향(내적 0.9 이상)인 것만 보고, 칸 깊이도 바꿔 본다.
+- 처음에는 방향 조건이 없어 S01-B가 다른 도로(북행)로 94 m 옮겨졌다. 그래서 방향 조건을 넣었다.
+- 카탈로그 리비전은 `eungye-game-laybys-2026-12-02-v5`로 올렸다.
+
 ## 변경 파일
 
 - `unity/EungyeTaxi/Assets/Resources/eungye-passenger-stops.json`(8곳)
@@ -55,17 +66,17 @@
 
 | 검사 | 결과 |
 |---|---|
-| 편집기 `PassengerStopCatalogReport.Run` | 고치기 전 받아들여짐 29 / 탈락 10, 고친 뒤 **37 / 2** |
-| 시험 빌드 `-contentTest -rankCheck` | **통과 16건**, `TAXI_RANKS ready=3`(고치기 전 1). 같은 검사가 현재 배포 실행본에서는 실패한다 |
+| 편집기 `PassengerStopCatalogReport.Run` | 고치기 전 받아들여짐 29 / 탈락 10, 8곳 고친 뒤 37 / 2, 2곳까지 고친 뒤 **39 / 0** |
+| 시험 빌드 `-contentTest -rankCheck` | **통과 16건**, `TAXI_RANKS ready=3`(고치기 전 1). 39곳으로 다시 돌려도 같다. 같은 검사가 현재 배포 실행본에서는 실패한다 |
 | `-contentTest -missionCheck` | 96건 통과 |
-| `-contentTest -callBoardCheck` | 116건 통과 |
+| `-contentTest -callBoardCheck` | 116건 통과(39곳으로 다시 돌린 뒤 115건 통과. 호출 무작위 차이) |
 | `-contentTest -constructionPropsTest` | `CONSTRUCTION_PROPS_OK` |
 | `-contentTest -streetFurnitureShot` | 승하차 지점 37, 휴지통 42, 승강장 3곳 자판기 6, 차도 위 0. 은계 상가 앞 승강장 화면을 눈으로 확인했다 |
 
 ## 미검증·남은 항목
 
-- `EG-GAME-11`(나뉜 차로 연결)과 `S01-B`(승하차 칸이 막힘)는 자동으로 자리를 찾지 못해 아직 빠져 있다(37/39). 승강장은 아니다.
-- 승하차 지점 수가 39인지 보는 편집기 검사 몇 개는 37이라 계속 실패한다. 이 검사들은 지도 편집 도구 안에 있다(`ApprovedEungyeRoads`, `ConfirmedCorridorsR43`, `EungyeCommerceLaneEdit`, `G05NorthWestMapEdit`).
+- 39곳이 모두 받아들여져, 지도 편집 도구 안의 "승하차 지점 39곳" 검사 조건도 다시 맞는다. 다만 그 도구들은 돌려 보지 않았다.
+- EG-GAME-10(89 m), S01-B(122 m)는 꽤 멀리 옮겨졌다. 손님 수요·요금 배치가 달라질 수 있다.
 - 옮긴 지점에서 사람이 직접 손님을 태워 보지 않았다.
 - 지도 정비 커밋 전에 `PassengerStopCatalogReport.Run`으로 탈락을 확인하면 이런 일을 미리 잡을 수 있다(제안).
 - 배포 실행본에는 다음 배포 빌드에 들어간다.

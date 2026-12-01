@@ -12,7 +12,7 @@ using UnityEngine;
 // artifacts/passenger-stops/refit.json (stopId, laneId, laneAt, x, z, dx, dz, passengerX, passengerZ).
 // Unity.exe -batchmode -quit -nographics -projectPath unity/EungyeTaxi -executeMethod PassengerStopRefit.Run
 public static class PassengerStopRefit {
- [Serializable] public sealed class Fit {public bool compact;public string stopId,laneId,reason;public float laneAt,x,z,dx,dz,passengerX,passengerZ,shift;}
+ [Serializable] public sealed class Fit {public bool compact;public float bayOffset=-1;public string stopId,laneId,reason;public float laneAt,x,z,dx,dz,passengerX,passengerZ,shift;}
  [Serializable] sealed class Output {public Fit[] fits;public string[] unresolved;}
  public static void Run(){
   var map=ProjectMapStore.Load(ProjectMapBuild.Root).Compose();
@@ -54,11 +54,29 @@ public static class PassengerStopRefit {
      var args=new object[]{map,graph,geometry,c,null,null};
      if((bool)validate.Invoke(null,args))best=new Fit{compact=compact,stopId=c.stopId,laneId=h.id,laneAt=at,x=pos.x,z=pos.z,dx=dir.x,dz=dir.z,passengerX=passenger.x,passengerZ=passenger.z,shift=shift};else lastReason=(string)args[5];}
    }
+   // third pass: lanes up to four links ahead or behind the original approach (straight, no lane change),
+   // with other bay depths as well; the nearest admitted spot wins
+   if(best==null){
+    var reach=new HashSet<int>();var frontier=new List<int>();
+    foreach(var id in lanes){int e0=Array.FindIndex(map.hdEdges,x=>x.id==id);if(e0>=0&&reach.Add(e0))frontier.Add(e0);}
+    var prev=new List<int>[map.hdEdges.Length];for(int e=0;e<map.hdEdges.Length;e++)prev[e]=new List<int>();
+    for(int e=0;e<map.hdEdges.Length;e++)if(map.hdEdges[e].next!=null)foreach(int n in map.hdEdges[e].next)if(n>=0&&n<prev.Length)prev[n].Add(e);
+    for(int step=0;step<4;step++){var nextFrontier=new List<int>();foreach(int e in frontier){var around=new List<int>(prev[e]);if(map.hdEdges[e].next!=null)around.AddRange(map.hdEdges[e].next);foreach(int n in around)if(n>=0&&n<map.hdEdges.Length&&!map.hdEdges[n].disabled&&map.hdEdges[n].change==0&&reach.Add(n))nextFrontier.Add(n);}frontier=nextFrontier;}
+    var depths=new List<float>{original.bayOffset};for(float o=3.1f;o<=(original.reviewedOpposite?8f:3.9f)+.01f;o+=.4f)if(Mathf.Abs(o-original.bayOffset)>.05f)depths.Add(o);
+    foreach(int e in reach){var h=map.hdEdges[e];if(h.turn!=0||graph.paths[e]==null||Vector3.Dot(graph.paths[e].Tangent(graph.paths[e].length*.5f).normalized,dir0)<.9f)continue;var full=LineagePath(map,graph,h.id,e);if(full==null)continue;
+     foreach(bool compact in new[]{original.compactBay,true})foreach(float depth in depths)for(float at=0;at<=full.length;at+=.5f){
+      var pos=full.Position(at);float shift=Vector3.Distance(new Vector3(pos.x,0,pos.z),origin);if(best!=null&&shift>=best.shift)continue;
+      var dir=full.Tangent(at);dir.y=0;dir.Normalize();var right=TrafficSystem.Right(dir);var passenger=pos+right*(depth+2.4f);
+      var c=Copy(original);c.compactBay=compact;c.bayOffset=depth;c.laneId=h.id;c.laneAt=at;c.x=pos.x;c.z=pos.z;c.dx=dir.x;c.dz=dir.z;c.passengerX=passenger.x;c.passengerZ=passenger.z;
+      var args=new object[]{map,graph,geometry,c,null,null};
+      if((bool)validate.Invoke(null,args))best=new Fit{compact=compact,bayOffset=depth,stopId=c.stopId,laneId=h.id,laneAt=at,x=pos.x,z=pos.z,dx=dir.x,dz=dir.z,passengerX=passenger.x,passengerZ=passenger.z,shift=shift};else lastReason=(string)args[5];}
+    }
+   }
    if(best!=null)fits.Add(best);else unresolved.Add(original.stopId+": "+lastReason);
   }
   var folder=Path.GetFullPath(Path.Combine("..","..","artifacts","passenger-stops"));Directory.CreateDirectory(folder);
   File.WriteAllText(Path.Combine(folder,"refit.json"),JsonUtility.ToJson(new Output{fits=fits.ToArray(),unresolved=unresolved.ToArray()},true));
-  Debug.Log("PASSENGER_STOP_REFIT fits="+fits.Count+" unresolved="+unresolved.Count+"\n"+string.Join("\n",fits.Select(f=>f.stopId+" "+f.laneId+"@"+f.laneAt+" shift="+f.shift.ToString("F1")+(f.compact?" compact":"")))+"\n"+string.Join("\n",unresolved));
+  Debug.Log("PASSENGER_STOP_REFIT fits="+fits.Count+" unresolved="+unresolved.Count+"\n"+string.Join("\n",fits.Select(f=>f.stopId+" "+f.laneId+"@"+f.laneAt+" shift="+f.shift.ToString("F1")+(f.compact?" compact":"")+(f.bayOffset>0?" bay="+f.bayOffset.ToString("F1"):"")))+"\n"+string.Join("\n",unresolved));
  }
  // Same lineage rule as PassengerStopCatalog.Validate: a lane cut into authoring pieces is measured as one path.
  static AssistedRoadNetwork.Path LineagePath(MapData map,HdRoadGraph graph,string laneId,int edge){
