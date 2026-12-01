@@ -17,7 +17,9 @@ public sealed partial class StopOccupancySystem : MonoBehaviour {
   foreach(var collider in Physics.OverlapBox(p+Vector3.up*.9f,new Vector3(1.05f,.55f,2.5f),Quaternion.LookRotation(stop.Direction),~0,QueryTriggerInteraction.Ignore))if(collider&&!(car&&collider.transform.IsChildOf(car.transform))&&collider.bounds.max.y>p.y+.5f)return false;
   return true;
  }
+ // Emergency passengers are never held up: no event on their ride, and the emergency-room bay itself stays clear.
  bool Spawn(int index){
+  if(index==session.jobs.HospitalStop)return false;
   var entry=session.jobs.Catalog.Entry(index);if(entry==null||!session.jobs.Catalog.IsAdditional(index)||entry.EvidenceStatus!="game-only-field-unverified")return false;
   var s=entry.Stop;if(Vector3.Distance(s.Kerb,session.taxi.transform.position)<100||Visible(s.Kerb))return false;
   stop=s;if(!Clear(s.Kerb,true)||!Clear(s.Kerb+s.Direction*7,true))return false;
@@ -46,7 +48,7 @@ public sealed partial class StopOccupancySystem : MonoBehaviour {
    if(car&&!policy.Blocking&&!Visible(car.transform.position)&&Vector3.Distance(car.transform.position,session.taxi.transform.position)>50){Destroy(car);car=null;policy.Removed();nextAt=now+120;session.business.SaveCheckpoint();}
    return;
   }
-  var j=session.jobs;if(j.Active&&j.current!=null){string key=session.law.tripId+":"+j.trip.State;if(key!=attemptedTrip){attemptedTrip=key;if(string.IsNullOrEmpty(j.current.scenarioId)&&DrunkRideState.Hash(j.current.candidateSeed+":occupancy")%100<35)Spawn(j.trip.State==TripState.ToPickup?j.current.pickup:j.current.drop);}}
+  var j=session.jobs;if(j.Active&&j.current!=null){string key=session.law.tripId+":"+j.trip.State;if(key!=attemptedTrip){attemptedTrip=key;if(string.IsNullOrEmpty(j.current.scenarioId)&&j.current.variety!=CallBoardRules.Emergency&&DrunkRideState.Hash(j.current.candidateSeed+":occupancy")%100<35)Spawn(j.trip.State==TripState.ToPickup?j.current.pickup:j.current.drop);}}
   else if(now>=nextAt){nextAt=now+120;var entries=j.Catalog.Entries;for(int n=0;n<entries.Count;n++){int index=(n+sequence)%entries.Count;if(Spawn(index))break;}}
  }
  // Presentation lives in ServiceLawZones' sliding TIP, not a floating modal.
