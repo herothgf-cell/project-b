@@ -72,6 +72,8 @@ class RoadPatch(E.LanePatch):
     def clip_sidewalks(self, a, b, half, tag):
         """cut every sidewalk crossed by the band of half-width `half` around the segment a->b; the pieces on
         either side replace the polygon (the original is shrunk to the first piece, the second is added)"""
+        if math.dist(a, b) < 1e-3:   # a zero-length band contains everything: it switched off every sidewalk (r118 draft)
+            return []
         d = unit(a, b); n = (-d[1], d[0]); L = math.dist(a, b)
         across = lambda p: (p[0] - a[0]) * n[0] + (p[1] - a[1]) * n[1]
         along = lambda p: (p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1]
