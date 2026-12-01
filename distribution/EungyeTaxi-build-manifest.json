@@ -1,10 +1,10 @@
 {
-  "sourceCommit": "a7b327cd",
+  "sourceCommit": "7e7e99a5",
   "unity": "2022.3.62f2",
   "region": "eungye",
   "entrypoint": "builds/EungyeTaxi/EungyeTaxi.exe",
-  "validatedOn": "2026-12-01",
-  "totalBytes": 117950420,
+  "validatedOn": "2026-12-02",
+  "totalBytes": 117965154,
   "validation": {
     "build": "PrototypeBuild.BuildEasyRoadMapEditor exit 0",
     "modelSuites": 23,
@@ -38,17 +38,17 @@
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/boot.config",
       "bytes": 164,
-      "sha256": "425e44d2b68e394be066e9ffdb77ce6c1bda0eedc388b835cf02bdc0ee88f52e"
+      "sha256": "d73c6618697ea0f1c5ea02921595c638cde643a5d42facd19ac67e05a370cf5f"
     },
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/globalgamemanagers",
-      "bytes": 67276,
-      "sha256": "4f5a348feba708b3fa5ad7d98cef5dd22f2411f347781edc681e206c9f8f9093"
+      "bytes": 67316,
+      "sha256": "81e32c8526eadf675c2d1ddc41b2d913aaac7250adee353cd7a9922ce74e32e1"
     },
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/globalgamemanagers.assets",
-      "bytes": 127088,
-      "sha256": "5969ac577ff2c9a1cbd57999c5ff5d02e9f93d47bd1bda7b417a0cb907f1d9d6"
+      "bytes": 127208,
+      "sha256": "016bbec1681cd89821de126da1a52c86ac93e5a1471d83be2062ef2b53f09757"
     },
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/globalgamemanagers.assets.resS",
@@ -58,12 +58,12 @@
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/level0",
       "bytes": 1140,
-      "sha256": "37b10bf11801ec58406caea197caf8754d3a459ce12ad61ef777a7ff42863696"
+      "sha256": "fc7fe0498c8aa71f1673acadce8470e754de84c7821bb7a58f34bda93037342c"
     },
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/Managed/Assembly-CSharp.dll",
-      "bytes": 3730432,
-      "sha256": "6dcdd879b52b193661ea0e0ec1b3c242e1b6b7d3b94252a86770439b1a7e9aec"
+      "bytes": 3742720,
+      "sha256": "93174c99e1c45dce610bff0268a7d4101438d65c087fbd81f89379a3e177a7fc"
     },
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/Managed/MCPForUnity.Runtime.dll",
@@ -572,8 +572,8 @@
     },
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/resources.assets",
-      "bytes": 26937216,
-      "sha256": "d651bf09e82ebc82be99f51480b03cb1824d1440328ea78878d91c08d940601b"
+      "bytes": 26939360,
+      "sha256": "f72e2d6dfa4b0caa343011b7e1ff29766b4af910f6666173eca3fd521c6fc390"
     },
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/resources.assets.resS",
@@ -597,8 +597,8 @@
     },
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/RuntimeInitializeOnLoads.json",
-      "bytes": 14784,
-      "sha256": "e79cd82c96f75d683533bacb10bc9e75dc60e5474bc9ad3735cc1f0ab1c21b10"
+      "bytes": 14926,
+      "sha256": "830506ae7e9906479e658ec5df503c92d6ea642ea04a834d1a976ba7a7312338"
     },
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/ScriptingAssemblies.json",
@@ -608,7 +608,7 @@
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/sharedassets0.assets",
       "bytes": 7624,
-      "sha256": "8300e1cd1cd0c3843dd795799129c9ff8ee7398ec21d61d64758fabb69aca59d"
+      "sha256": "3c2c160508058b51228c13db84ba74ca21f8c8452b90faec0f8fc0388e11cbfb"
     },
     {
       "path": "builds/EungyeTaxi/MonoBleedingEdge/EmbedRuntime/mono-2.0-bdwgc.dll",
@@ -713,7 +713,7 @@
     {
       "path": "builds/EungyeTaxi/project-map-build.json",
       "bytes": 177,
-      "sha256": "4415d5395423d67cc0a6f59b56fe7d4de86f8080202b7324d4bf1d81a74eec86"
+      "sha256": "f7d287f4afd1eec9482e22b2bfd3e3a23be521df8dd65fbb4dcda59b16d43531"
     },
     {
       "path": "builds/EungyeTaxi/ThirdPartyNotices/mchrbn-unity-traffic-simulation-MIT.txt",
@@ -753,8 +753,8 @@
   ],
   "projectMap": {
     "path": "config/maps/project/eungye.project.json",
-    "contentHash": "63a3e7d76b94db26fdfa790d9ad04e78ddc689de4a16229cc936afa22af58cf9",
-    "bytes": 26470617,
-    "sha256": "7530c783770b52e6dbbd1f924e733797a70c75dc8dcf811724e8961c0edcfa6c"
+    "contentHash": "321007b53f1ba81abd019377fe67b870c06cdeaf9f8957a9e394ee2572485557",
+    "bytes": 26509084,
+    "sha256": "d727eadec214b710b070030d7be4b9793e0d6746c1a05fec5f7e6d081bf57d7d"
   }
 }
