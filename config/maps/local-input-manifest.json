@@ -14,8 +14,8 @@
     },
     {
       "path": "config/maps/project/eungye.project.json",
-      "bytes": 26509114,
-      "sha256": "8a5e9ed9fbda0bfc51cd80a4aca6bc7a798c7f5044ac8a0eddcf5e378e24d23e"
+      "bytes": 26526756,
+      "sha256": "11c8ffb78c2957ee3c93de865904de1ee524f1be6b8e50ca384a095dcd1f86a2"
     },
     {
       "path": "config/maps/eungye-traffic-overrides.json",
