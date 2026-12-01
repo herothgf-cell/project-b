@@ -55,6 +55,7 @@ public class WorldBuilder : MonoBehaviour {
         if(decorations)ReviewedRoadFacilities.Draw(map,transform,collisions);
         if(decorations)UtilityPoles.Draw(map,transform);
         if(decorations)FacadeProps.Draw(map,transform);
+        if(decorations)StreetFurniture.Draw(map,transform);
         if(includeGeometry)foreach(var b in map.buildings) {
             if(SceneBuildingVisibility.Hidden(map,b.id)){Debug.Log("PROVISIONAL_BUILDING_HIDDEN "+b.id+" · 원본 보존 / 생성 차로 겹침 검토 대기");continue;}
             bool garage=b.id==HomeGarage.BuildingId&&HomeGarage.Available(map);

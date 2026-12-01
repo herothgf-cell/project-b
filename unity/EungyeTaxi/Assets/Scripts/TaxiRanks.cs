@@ -38,6 +38,7 @@ public sealed class TaxiRanks : MonoBehaviour {
    var s=j.stops[index];var d=s.Direction;d.y=0;if(d.sqrMagnitude<.01f)continue;var rank=new Rank{data=r,stop=index,kerb=s.Kerb,dir=d.normalized};rank.nextPassenger=Time.time+TaxiRankRules.NextArrival(r.demand,++roll*7919);rank.nextNpc=Time.time+5;ranks.Add(rank);
    for(int k=0;k<Mathf.Min(2,TaxiRankRules.QueueMax);k++)AddNpc(rank);}
   j.roadsideOverride=Override;
+  if(session.world){var sites=new List<(Vector3,Vector3,string)>();foreach(var x in ranks)sites.Add((x.kerb,x.dir,x.data.id));StreetFurniture.DrawRanks(session.world.map,session.world.transform,sites);}
   Debug.Log("TAXI_RANKS ready="+ranks.Count);
  }
  bool Single {get{return session&&session.traffic&&session.traffic.EungyeSingle&&!session.simulationMatch&&!session.IsSimulationBot&&!PvpNativeLan.IsReplica(session)&&session.world&&session.world.map.hybrid;}}
