@@ -1,4 +1,4 @@
-# 2026-12-02 감응 신호가 정지선 앞 택시를 못 받는 문제 (진행 중, 미커밋)
+# 2026-12-02 공사 날 자동 주행의 교차로 맞물림: 시험 운전기 수정
 
 ## 요구 (사용자, 2026-12-02)
 
@@ -30,17 +30,47 @@
 - 다른 세션의 J6858 재현도 같은 모양이다. 직진을 기다렸지만 대기는 좌회전 단계에 들어갔다.
 - 결론: 게임 신호는 정상이고, 시험 운전기가 틀렸다.
 
-## 수정 (미커밋, 확인 중)
+## 수정 (`LiveTrafficValidationTest`, 시험 운전기만, 게임 동작 변경 없음)
 
-`LiveTrafficValidationTest.Limit`이 그 교차로의 회전 연결선(turn≠0)을 진행 방향으로 쓰게 했다. 연결선이 없으면 직진이다.
+| 문제 | 고친 내용 |
+|---|---|
+| 진입 차로(좌회전 주머니 등, turn=0)를 진행 방향으로 읽어 직진 신호만 기다림(J4396, J6858) | 경로에서 그 교차로의 회전 연결선(turn≠0)을 진행 방향으로 쓴다. 없으면 직진 |
+| 유턴 표지를 택시 위치의 가장 가까운 차선에서 찾음. 정지선 앞에서 택시 중심이 이미 유턴 연결선 위라 표지를 못 찾음(J2145, `draft:green31:A:left`에 표지) | 차선 규칙(유턴 표지·좌회전 화살표)은 경로의 연결선 바로 앞 차선(진입 차로) 기준으로 본다 |
+| 길안내가 도착 직전에 경로를 먼저 지워 도착 판정 없이 구간이 끝남(6번 지점 귀가, 끝에서 1.7 m) | 경로가 사라질 때 마지막 끝점 6 m 안이면 도착으로 본다(`ARRIVED_ON_CLEAR` 기록) |
 
-확인 중인 것: trial4(`artifacts/taxi-demand-trial4`)로 공사 2·6번 지점 하루 주행(창 모드).
+진단:
+- `lastHold`에 차선 id와 `SignalDump`(감응 단계·대기 수)를 남긴다.
+- `TrafficSignalDemand.TaxiDemandApproach`는 기존 택시 판정을 함수로 뽑은 것이다(동작 같음). `TaxiDemandDiagnostic`·`TaxiLaneDiagnostic`을 함께 둔다.
+- `TrafficSystem.lastYieldBlock`, `ShiftDevEndProbe`의 standoff 로그를 남긴다.
 
-## 상태
+새 검사 `TaxiSignalDemandProbe`(`-taxiDemandCheck`):
+- 일반 차 경로의 감응 신호 정지선 앞마다 택시 대기 판정이 그 진입로를 고르는지 본다.
+- 위 두 위치에서 차선·출구를 함께 기록한다.
 
-미커밋 파일:
-- `LiveTrafficValidationTest.cs`: 위 수정과 lastHold·SignalDump 진단
-- `TaxiSignalDemandProbe.cs`: 새 검사
-- `TrafficSignalDemand.cs`·`TrafficSystem.cs`·`ShiftDevEndProbe.cs`: 진단
+## 검증
 
-배포 r120에는 들어가지 않았다.
+공사 날 하루 주행(`-constructionDayDrive -constructionSite N`, 창 모드, 실행 폴더 안에 `artifacts/` 필요):
+
+| 시험 빌드 | 지점 | 결과 |
+|---|---|---|
+| trial4(진행 방향 수정) | 6번(예전 위치 은행대우2차 앞) | `CONSTRUCTION_DAY_DRIVE_OK` 25건 |
+| trial4 | 2번(우평라비엔 앞) | 귀가 J2145 유턴에서 멈춤 → 유턴 표지 수정 |
+| trial5(+유턴 수정) | 2번 | `CONSTRUCTION_DAY_DRIVE_OK` 33건 |
+| trial5 | 6번(새 위치 은계네이처포레 서쪽) | 귀가 끝 1.7 m에서 경로가 먼저 지워져 실패 → 도착 수정 |
+| trial6(+도착 수정, HEAD 548c6d79 지도 r124) | 6번 | 픽업 가는 길 (803.2, 407.2)에서 차선 유지 보조가 "안내 차로 이탈"로 꺼짐 |
+| trial6 | 1번(골드웨이1차 앞) | 같은 (803.2, 407.2)에서 같은 이유로 꺼짐 |
+| trial6 | 2번 | 픽업 2 탑승 실패(`passenger boarded at the curb`). 이번엔 신호와 무관하고, trial5에서는 통과했다 |
+
+trial6 회귀 결과:
+- 미션 96, 호출판 112, 분실물 29, 6차 14, 택시 대기 판정 `TAXI_DEMAND_OK` 122차로 실패 0
+- 교통 정체 0. 실패는 기존 green queue 3건뿐이다.
+
+## 남은 것
+
+- (803.2, 407.2)에서 차선 유지 보조가 꺼진다. 인계 때부터 알려진 자리이고, 신호와는 무관하다.
+  - 차로가 겹쳐 있다: `portal:A2218G611453:0:out`, `A2218G611453:0`, `local:8017:3985:8089:6162`, `reviewed:J7973:southbound-left`, 차선 변경 연결선.
+  - 길안내는 "오른쪽 차로 변경 · 8m · 점선 구간"을 내고, 보조는 "안내 차로 이탈 · 수동 복귀"로 꺼진다.
+  - 지도 쪽 겹침인지 보조 판정 문제인지 따로 확인해야 한다.
+- 2번 지점 탑승 실패는 1회만 나왔다. 다시 확인해야 한다.
+- 도착 수정(`ARRIVED_ON_CLEAR`)은 trial6에서 한 번도 쓰이지 않아, 실제 효과는 확인하지 못했다.
+- 사람이 직접 플레이해서 확인하지 않았다.

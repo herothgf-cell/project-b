@@ -473,7 +473,7 @@ public sealed class ShiftDevEndProbe : MonoBehaviour {
   d.yieldOverride=null;
  }
  int ClearDeadlock(){
-  var taxi=s.taxi.transform.position;int removed=0;
+  var taxi=s.taxi.transform.position;int removed=0;{var dd=GetComponent<LiveTrafficValidationTest>();Debug.Log("CONSTRUCTION_DAY standoff: taxi at="+taxi.ToString("F1")+" fwd="+s.taxi.transform.forward.ToString("F2")+" hold="+(dd?dd.lastHold:"?"));}
   foreach(var car in s.traffic.cars.ToArray()){if(!car||!car.isActiveAndEnabled||car.speed>.1f||car.waitingForSignal||Vector3.Distance(car.transform.position,taxi)>30)continue;Debug.Log("CONSTRUCTION_DAY standoff: recycled "+car.name+" junction="+car.waitingForJunction+" obstacle="+car.blockedName+" at="+car.transform.position.ToString("F1"));car.Recycle();removed++;}
   var driver=GetComponent<LiveTrafficValidationTest>();
   if(removed>0&&driver){var j=s.traffic.junctions.OrderBy(x=>Vector3.Distance(x.center,taxi)).FirstOrDefault();if(j!=null&&Vector3.Distance(j.center,taxi)<40){driver.yieldOverride=j.name;Debug.Log("CONSTRUCTION_DAY standoff: taxi stops yielding at "+j.name+" (signal still applies)");}}

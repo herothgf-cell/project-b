@@ -97,18 +97,38 @@ public partial class TrafficSystem {
   // One cache for all taxis, including bots and remote humans on the host.
   if(Clock>=nextDriverScan){signalDrivers=FindObjectsOfType<DriveSession>();nextDriverScan=Clock+2;}
   foreach(var driver in signalDrivers)if(driver&&driver.traffic==this&&driver.taxi){
-   var taxi=driver.taxi;TrafficJunction best=null;int bestAxis=0,bestSign=1;float nearest=100;
-   foreach(var j in junctions)if(Adaptive(j)&&j.SameLevel(taxi.transform.position))for(int axis=0;axis<2;axis++){
-    int sign=Sign(taxi.transform.forward,axis,j);var dir=AxisDirection(j,axis)*sign;if(Vector3.Dot(taxi.transform.forward,dir)<.8f)continue;
-    var normal=StopNormal(j,axis,sign);var delta=StopPosition(j,axis,sign)-taxi.transform.position;float along=Vector3.Dot(delta,normal);float lateral=Mathf.Abs(Vector3.Dot(delta,Right(normal)));
-    if(along< -3||along>nearest||lateral>j.halfWidth[axis]+3)continue;
-    best=j;bestAxis=axis;bestSign=sign;nearest=along;
-   }
+   var taxi=driver.taxi;TrafficJunction best;int bestAxis,bestSign;TaxiDemandApproach(taxi.transform,out best,out bestAxis,out bestSign);
    if(best!=null){var indicators=taxi.GetComponent<TaxiSignals>();int turn=indicators?indicators.direction:0;if(turn==0&&InferredLeftDemand(driver,best,bestAxis,bestSign))turn=-1;AddDemand(best,bestAxis,bestSign,turn);}
   }
   if(ambientPedestrians)foreach(var actor in ambientPedestrians.actors)if(actor&&actor.route.crossing&&!actor.state.deferredReveal&&(!actor.Crossing&&actor.state.rest<=.5f||actor.Crossing)){
    var j=actor.route.junction;if(!Adaptive(j))continue;var counts=signalDemand[j];for(int i=0;i<counts.Length;i++)foreach(string id in j.gameProgram.stages[i].groups){bool found=false;foreach(var g in j.gameProgram.groups)if(g.id==id&&g.pedestrian){found=true;break;}if(found){counts[i]++;break;}}
   }
+ }
+ // The approach a taxi waits on for the demand clock: the nearest stop line ahead (or just passed) facing the taxi.
+ public float TaxiDemandApproach(Transform taxi,out TrafficJunction best,out int bestAxis,out int bestSign){
+  best=null;bestAxis=0;bestSign=1;float nearest=100;
+  foreach(var j in junctions)if(Adaptive(j)&&j.SameLevel(taxi.position))for(int axis=0;axis<2;axis++){
+   int sign=Sign(taxi.forward,axis,j);var dir=AxisDirection(j,axis)*sign;if(Vector3.Dot(taxi.forward,dir)<.8f)continue;
+   var normal=StopNormal(j,axis,sign);var delta=StopPosition(j,axis,sign)-taxi.position;float along=Vector3.Dot(delta,normal);float lateral=Mathf.Abs(Vector3.Dot(delta,Right(normal)));
+   if(along< -3||along>nearest||lateral>j.halfWidth[axis]+3)continue;
+   best=j;bestAxis=axis;bestSign=sign;nearest=along;
+  }
+  return nearest;
+ }
+ public string TaxiDemandDiagnostic(Transform taxi,TrafficJunction held,int axis,int sign){
+  TrafficJunction best;int a,s;float along=TaxiDemandApproach(taxi,out best,out a,out s);
+  var normal=StopNormal(held,axis,sign);var delta=StopPosition(held,axis,sign)-taxi.position;
+  return " demandTarget="+(best==null?"none":best.name+"/"+a+"/"+s+" along="+along.ToString("F1"))+" held: dot="+Vector3.Dot(taxi.forward,AxisDirection(held,axis)*sign).ToString("F2")+" along="+Vector3.Dot(delta,normal).ToString("F1")+" lateral="+Mathf.Abs(Vector3.Dot(delta,Right(normal))).ToString("F1")+" half="+held.halfWidth[axis].ToString("F1")+" sameLevel="+held.SameLevel(taxi.position)+" adaptive="+Adaptive(held);
+ }
+ // Probe view of the lane intent behind a taxi's demand: inferred left, lane under the taxi and its exits.
+ public string TaxiLaneDiagnostic(DriveSession driver,TrafficJunction j,int axis,int sign){
+  var taxi=driver.taxi;var nav=driver.jobs?driver.jobs.nav:null;var graph=editorGraph??(nav?nav.hd:null);
+  string text=" inferredLeft="+InferredLeftDemand(driver,j,axis,sign)+" hasLeft="+HasLeftMovement(j,axis,sign);
+  if(graph==null)return text+" graph=none";
+  float at;int current=graph.Nearest(taxi.transform.position,taxi.transform.forward,out at);if(current<0)return text+" lane=none";
+  var lane=graph.edges[current];text+=" lane="+lane.id+" turn="+lane.turn+" change="+lane.change+" status="+lane.status+" rule="+lane.ruleId+" left="+(graph.paths[current].length-at).ToString("F1")+" exits=";
+  if(lane.next!=null)foreach(int n in lane.next)if(n>=0&&n<graph.edges.Length){var e=graph.edges[n];text+="["+e.id+" turn="+e.turn+" off="+e.disabled+" leftConn="+DemandLeftConnector(graph,current,n,j)+"]";}
+  return text;
  }
  void TickSignalDemand(){
   if(manualClock||replicaSignalClock||Time.timeScale<=0)return;float now=Clock;if(!signalClockStarted){lastDemandClock=now;signalClockStarted=true;}
