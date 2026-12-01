@@ -26,7 +26,7 @@ public static class RoadSurfaceMarks {
    return true;}
   if(f.type==RoadText){
    var label=new GameObject("노면 글자");label.transform.SetParent(root,false);label.transform.localPosition=new Vector3(0,.09f,0);label.transform.localRotation=Quaternion.Euler(90,0,0);
-   var mesh=label.AddComponent<TextMesh>();mesh.text=f.text;mesh.color=f.text.Contains("보호")?new Color(1,.85f,.1f):Color.white;mesh.fontSize=80;mesh.characterSize=.1f;mesh.anchor=TextAnchor.MiddleCenter;mesh.alignment=TextAlignment.Center;
+   var mesh=label.AddComponent<TextMesh>();mesh.text=f.text;mesh.color=f.text.Contains("보호")||f.text.Contains("BUS")||f.text.Contains("버스")?new Color(1,.85f,.1f):Color.white;  // school zones and bus stops are yellow (2026-12-02, J059-4)mesh.fontSize=80;mesh.characterSize=.1f;mesh.anchor=TextAnchor.MiddleCenter;mesh.alignment=TextAlignment.Center;
    var font=KoreanText.BoldFont;mesh.font=font;font.RequestCharactersInTexture(f.text,mesh.fontSize,mesh.fontStyle);
    // Depth-tested text: the font's own GUI material ignores depth and drew "30" over the taxi (play 2026-11-26).
    label.AddComponent<RoadSignLabel>();

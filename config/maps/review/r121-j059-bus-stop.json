@@ -1,0 +1,118 @@
+{
+ "fromRevision": 120,
+ "toRevision": 121,
+ "lanes": [],
+ "objects": [],
+ "addObjects": [],
+ "facilities": [],
+ "disableLanes": [],
+ "addLanes": [],
+ "nexts": [],
+ "addFacilities": [
+  {
+   "id": "review:r121:J059:bus:zigzag:0",
+   "copyOf": "r49:suinro:J6478:median:hatch:0",
+   "x": 591.507,
+   "z": 409.976,
+   "yaw": 137.157,
+   "width": 0.22,
+   "length": 1.854
+  },
+  {
+   "id": "review:r121:J059:bus:zigzag:1",
+   "copyOf": "r49:suinro:J6478:median:hatch:0",
+   "x": 592.966,
+   "z": 409.627,
+   "yaw": 69.777,
+   "width": 0.22,
+   "length": 1.854
+  },
+  {
+   "id": "review:r121:J059:bus:zigzag:2",
+   "copyOf": "r49:suinro:J6478:median:hatch:0",
+   "x": 594.426,
+   "z": 409.277,
+   "yaw": 137.157,
+   "width": 0.22,
+   "length": 1.854
+  },
+  {
+   "id": "review:r121:J059:bus:zigzag:3",
+   "copyOf": "r49:suinro:J6478:median:hatch:0",
+   "x": 595.885,
+   "z": 408.928,
+   "yaw": 69.777,
+   "width": 0.22,
+   "length": 1.854
+  },
+  {
+   "id": "review:r121:J059:bus:zigzag:4",
+   "copyOf": "r49:suinro:J6478:median:hatch:0",
+   "x": 597.345,
+   "z": 408.578,
+   "yaw": 137.157,
+   "width": 0.22,
+   "length": 1.854
+  },
+  {
+   "id": "review:r121:J059:bus:zigzag:5",
+   "copyOf": "r49:suinro:J6478:median:hatch:0",
+   "x": 598.804,
+   "z": 408.229,
+   "yaw": 69.777,
+   "width": 0.22,
+   "length": 1.854
+  },
+  {
+   "id": "review:r121:J059:bus:zigzag:6",
+   "copyOf": "r49:suinro:J6478:median:hatch:0",
+   "x": 600.264,
+   "z": 407.879,
+   "yaw": 137.157,
+   "width": 0.22,
+   "length": 1.854
+  },
+  {
+   "id": "review:r121:J059:bus:zigzag:7",
+   "copyOf": "r49:suinro:J6478:median:hatch:0",
+   "x": 601.723,
+   "z": 407.53,
+   "yaw": 69.777,
+   "width": 0.22,
+   "length": 1.854
+  },
+  {
+   "id": "review:r121:J059:bus:zigzag:8",
+   "copyOf": "r49:suinro:J6478:median:hatch:0",
+   "x": 603.183,
+   "z": 407.18,
+   "yaw": 137.157,
+   "width": 0.22,
+   "length": 1.854
+  },
+  {
+   "id": "review:r121:J059:bus:zigzag:9",
+   "copyOf": "r49:suinro:J6478:median:hatch:0",
+   "x": 604.642,
+   "z": 406.831,
+   "yaw": 69.777,
+   "width": 0.22,
+   "length": 1.854
+  },
+  {
+   "id": "review:r121:J059:bus:text",
+   "copyOf": "review:r56:J018:line:274",
+   "x": 597.608,
+   "z": 406.457,
+   "yaw": 103.467,
+   "width": 2.6,
+   "length": 1.6,
+   "setText": true,
+   "text": "BUS"
+  }
+ ],
+ "removeFacilities": [],
+ "disableObjects": [],
+ "splits": [],
+ "attrs": []
+}
