@@ -1,8 +1,10 @@
 # 최신 작업 이력
 
-**2026-12-01 · 은계 싱글 r116(배포 실행본 r114) · 자체 도시 PvP A2 / LAN v25.** 기본 실행은 `builds/EungyeTaxi/EungyeTaxi.exe`, 빌드 대상은 `PrototypeBuild.BuildHybrid`다. 통합 배포 145파일 크기·SHA256과 로컬 필수 지도 입력을 Python으로 대조했다(불일치 0, 이 PC에는 PowerShell 7 없음). [현재 상태 한 장](../CURRENT-STATE.md) · [PC 인계·입력 준비](README.md)
+**2026-12-01 · 은계 싱글 r116(배포 실행본 r116) · 자체 도시 PvP A2 / LAN v25.** 기본 실행은 `builds/EungyeTaxi/EungyeTaxi.exe`, 빌드 대상은 `PrototypeBuild.BuildHybrid`다. 통합 배포 145파일 크기·SHA256과 로컬 필수 지도 입력을 Python으로 대조했다(불일치 0, 이 PC에는 PowerShell 7 없음). [현재 상태 한 장](../CURRENT-STATE.md) · [PC 인계·입력 준비](README.md)
 
 ## 이어갈 작업
+
+**2026-12-01 배포 실행본 r116(소스 20733425, manifest 145파일 불일치 0)**: [기록](2026-12-01-ship-r116.md). 지도 r115·r116과 응급 손님 점유 이벤트 제외를 넣었다. 회귀: 미션 3회 96, 분실물 3회 29, 호출판 109, 제한속도 35, 6차 14, 신호 숫자 정상, `-mapAudit` 83곳 적신호 진입·멈춤·겹침 0, 교통 정체 0(기존 green queue 3건 실패). 다른 세션의 미커밋 교통 진단 코드와 `FirstDrive.unity`는 빌드 동안만 치우고 되돌렸다(cmp 같음). 수동 플레이는 하지 않았다.
 
 **2026-12-01 응급 손님은 정차 칸 점유 이벤트에서 제외(배포는 다음 빌드)**: [기록](2026-12-01-emergency-occupancy-exempt.md). r114 회귀에서 분실물 검사가 실패한 원인(게임 전용 응급실 정류장에 일시 정차 차량 이벤트)을 고쳤다. 응급 운행에는 이벤트를 걸지 않고, 응급실 정차 칸에는 점유 차량을 세우지 않는다. 시험 빌드에서 분실물 6회 29, 미션 96, 호출판 114, 6차 14.
 

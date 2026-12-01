@@ -1,10 +1,10 @@
 {
-  "sourceCommit": "73809da8",
+  "sourceCommit": "20733425",
   "unity": "2022.3.62f2",
   "region": "eungye",
   "entrypoint": "builds/EungyeTaxi/EungyeTaxi.exe",
   "validatedOn": "2026-12-01",
-  "totalBytes": 117838303,
+  "totalBytes": 117861855,
   "validation": {
     "build": "PrototypeBuild.BuildEasyRoadMapEditor exit 0",
     "modelSuites": 23,
@@ -38,7 +38,7 @@
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/boot.config",
       "bytes": 164,
-      "sha256": "c8ff715bf99c5956d0f2c98b77c4a08d226b344ff7309c16709376b01160e5db"
+      "sha256": "4f0f41b70351b271b1b5bf3c7f8465178079e54e43720645820245af85766754"
     },
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/globalgamemanagers",
@@ -63,7 +63,7 @@
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/Managed/Assembly-CSharp.dll",
       "bytes": 3701760,
-      "sha256": "6fe246e6e99734d9eab2e1e66565b3abdd224220504fdd9bb4cc444049378bce"
+      "sha256": "4899847116cc57b04a50f997364262699ec15b94c9faf5cb4e9fe4c0b17ef705"
     },
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/Managed/MCPForUnity.Runtime.dll",
@@ -572,8 +572,8 @@
     },
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/resources.assets",
-      "bytes": 26854344,
-      "sha256": "3f6151f24099677761e423993972c9a3ef437a545cc3ff11665d442f9dc3b345"
+      "bytes": 26877896,
+      "sha256": "9ebf3fa55d5272efbb058caac7ca9d37ad492e96507bffb46c8085a4a7cdc771"
     },
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/resources.assets.resS",
@@ -713,7 +713,7 @@
     {
       "path": "builds/EungyeTaxi/project-map-build.json",
       "bytes": 177,
-      "sha256": "ea50891f52c00f1f6eb89817e34f9b9663b2eda81ee86ec167e9dfa6ce63c341"
+      "sha256": "2b0a90aa9c78cc234a3673069d4192e193ae892f2ccb8ea249ee22086bbed430"
     },
     {
       "path": "builds/EungyeTaxi/ThirdPartyNotices/mchrbn-unity-traffic-simulation-MIT.txt",
@@ -753,8 +753,8 @@
   ],
   "projectMap": {
     "path": "config/maps/project/eungye.project.json",
-    "contentHash": "01ae943b1873180535dea18e37d17db3986ce697ce91305a760e28bd74e25a79",
-    "bytes": 26110317,
-    "sha256": "466db68f53cca90cc8b405196b902e72a6ba37fa511c4d3cee08d842d11603e0"
+    "contentHash": "ba550e6b92ab71e696b139c60a42ebb5e0b8a7604d96be11f6258279b085786c",
+    "bytes": 26224698,
+    "sha256": "a9c62ad9b0ba44b8ac0534a73cbb169d1cd701811d6b8801d813a2781728c9c6"
   }
 }
