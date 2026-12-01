@@ -147,7 +147,7 @@ public static class UtilityPoles {
  }
 
  // ---- placement helpers ----------------------------------------------------------------------------
- sealed class SegmentGrid {
+ internal sealed class SegmentGrid {
   readonly Dictionary<Vector2Int,List<(Vector3 a,Vector3 b,float half)>> cells=new Dictionary<Vector2Int,List<(Vector3,Vector3,float)>>();const float Size=24;
   public SegmentGrid(MapData map){
    foreach(var road in map.roads){if(road?.points==null)continue;for(int i=1;i<road.points.Length;i++){var a=road.points[i-1].V();var b=road.points[i].V();a.y=b.y=0;float half=road.width*.5f;
