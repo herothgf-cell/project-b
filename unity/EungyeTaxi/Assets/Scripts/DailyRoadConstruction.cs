@@ -19,13 +19,15 @@ public static class DailyRoadConstruction {
  public static readonly Site[] Sites={
   new Site("local:5427:14252:4512:13708:part:1","계수로","은계중교"),
   // 2026-12-02: map r114 (Daeeun-ro signalised junction) cut the Daeeun-ro lane to 8.8 m; replaced.
-  new Site("local:8218:6563:8012:9449:part:1","은계로","제일풍경채더숲아파트"),
+  // 2026-12-02: the refitted stop EG-GAME-10-B sits on the next piece of the 제일풍경채더숲 lane; replaced.
+  new Site("A2218G611417:1","수인로","골드웨이1차"),
   // 2026-12-02: after map r113 (J4396 lanes) closing the 은행우남 lane left its feeder without another way; replaced.
   new Site("local:6118:12259:4679:13430:part:1","은계로","우평라비엔"),
   new Site("local:1149:5713:2360:7756:part:1","은행로","은행푸르지오4차"),
   new Site("local:7737:9374:7933:6566:part:1","은계로","우미린더퍼스트"),
   new Site("editor:segment:bG9jYWw6ODI2NTo2MzA1OjkwNTY6MTA4NTE:r43-58-east-gate-outer","은계중앙로","은계네이처포레"),
-  new Site("local:6266:11718:7563:9778:part:1","은계로","은행대우2차아파트"),
+  // 2026-12-02: the refitted stop S06-B sits on the next piece of the 은행대우2차 lane; replaced.
+  new Site("editor:segment:bG9jYWw6ODEzMTozOTc3OjgyMDM6NjE1OTpwYXJ0OjI:c6993f3176eb4531a1f571f8efb69a3c","은계로","은계네이처포레 서쪽"),
  };
  public static int ActiveSite {get;private set;}
  public static Site Active {get{return Sites[ActiveSite];}}
