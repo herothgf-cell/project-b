@@ -1,0 +1,20 @@
+{
+ "fromRevision": 119,
+ "toRevision": 120,
+ "lanes": [],
+ "objects": [],
+ "addObjects": [],
+ "facilities": [],
+ "disableLanes": [
+  "A2218G611418:1",
+  "A2218G611418:2",
+  "change:A2218G611417:A2218G611418"
+ ],
+ "addLanes": [],
+ "nexts": [],
+ "addFacilities": [],
+ "removeFacilities": [],
+ "disableObjects": [],
+ "splits": [],
+ "attrs": []
+}
