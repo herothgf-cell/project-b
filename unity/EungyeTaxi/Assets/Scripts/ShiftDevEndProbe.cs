@@ -420,7 +420,7 @@ public sealed class ShiftDevEndProbe : MonoBehaviour {
   Check(!inLane,"taxi never drove inside the closed lane");
   int income=s.business.ledger.Income;
   for(int attempt=0;attempt<40&&jobs.trip.State==TripState.OnTrip;attempt++){jobs.Interact();yield return new WaitForSecondsRealtime(.5f);}
-  Check(jobs.trip.State==TripState.Complete&&s.business.ledger.Income>income,"fare paid "+(s.business.ledger.Income-income)+" at drop "+dropB);
+  Check(jobs.trip.State==TripState.Complete&&s.business.ledger.Income>income,"fare paid "+(s.business.ledger.Income-income)+" at drop "+dropB+(jobs.trip.State==TripState.Complete?"":" (state="+jobs.trip.State+" at="+jobs.At(dropB)+" message="+jobs.message+")"));
   yield return new WaitForSecondsRealtime(1.1f);var receipt=s.GetComponent<RideCompletionPanel>();if(receipt&&receipt.Open)receipt.Close();
   if(Time.timeScale==0)Time.timeScale=4;
   // a fare that never ran beside the closure: drive past the work zone in the open lane before heading home

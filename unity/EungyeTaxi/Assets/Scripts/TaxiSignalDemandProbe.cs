@@ -36,6 +36,21 @@ public sealed class TaxiSignalDemandProbe : MonoBehaviour {
    diag+=traffic.TaxiLaneDiagnostic(s,held,c.axis,c.sign);report.AppendLine("INFO "+key+":"+diag);
    if(best!=held||a!=c.axis||sg!=c.sign)failed[key]=diag;
   }
+  // Signed U-turns: the law reads the lane at the moment the front (middle + 2 m forward) crosses the stop line. There the middle can
+  // already be on the U-turn connector; the lane read must still be the signed approach (J2145, 2026-12-02). A U-turn that leaves
+  // before the stop line (J866) is judged by UpstreamUturnObserver on its own signed lane instead.
+  foreach(var c in new[]{new{j="J2145_15970",fx=-.93f,fz=.37f,lane="draft:green31:A:left"}}){
+   var held=traffic.junctions.FirstOrDefault(x=>x.name==c.j);string key=c.j+" signed U-turn lane at the stop line";tested.Add(key);
+   if(held==null){failed[key]="junction missing";continue;}
+   var f=new Vector3(c.fx,0,c.fz).normalized;int axis=Mathf.Abs(Vector3.Dot(f,traffic.AxisDirection(held,0)))>=Mathf.Abs(Vector3.Dot(f,traffic.AxisDirection(held,1)))?0:1;int sign=traffic.Sign(f,axis,held);
+   var stop=traffic.StopPosition(held,axis,sign);var normal=traffic.StopNormal(held,axis,sign);
+   foreach(float past in new[]{0f,.5f,1f,2f}){
+    var p=stop+normal*(TrafficJunction.StopLineEntryTolerance+past)-f*2;p.y=.5f;
+    string nearest=traffic.EditorLaneId(p,f),approach=traffic.ApproachLaneId(held,p,f);string k=key+" +"+past.ToString("0.0")+"m";tested.Add(k);
+    report.AppendLine("INFO "+k+": axis="+axis+" sign="+sign+" middle="+p.x.ToString("0.0")+","+p.z.ToString("0.0")+" nearest="+nearest+" approach="+approach+" signed="+(traffic.UturnCondition(approach)!=null));
+    if(approach!=c.lane||traffic.UturnCondition(approach)==null)failed[k]="approach="+approach+" expected "+c.lane+" (nearest "+nearest+")";
+   }
+  }
   float until=Time.time+float.Parse(ContentTuningRuntime.Argument("-taxiDemandSeconds")??"90");
   while(Time.time<until){
    foreach(var car in traffic.cars){if(!car||!car.enabled||!car.Visible||car.route==null)continue;

@@ -28,10 +28,13 @@ public class LiveTrafficValidationTest : MonoBehaviour {
    var o=session.traffic.Observe(j,axis,sign,dir,taxi.gameObject);int turn=0;var nav=session.jobs.nav;
    // The movement is the junction's first turning connector on the route: the approach lane before it
    // (a left pocket, say) is drawn straight and would hold the taxi for the through signal (J4396, 2026-12-02).
-   string approachLane=null;if(nav.hdRoute!=null){float begin=0;for(int k=0;k<nav.hdRoute.edges.Count;k++){var edge=nav.hd.edges[nav.hdRoute.edges[k]];if(edge.ruleId==j.name&&begin-at<55&&nav.hdRoute.ends[k]>at&&edge.turn!=0){turn=edge.turn;if(k>0)approachLane=nav.hd.edges[nav.hdRoute.edges[k-1]].id;break;}begin=nav.hdRoute.ends[k];}}
+   string approachLane=null;int turnEdge=-1;if(nav.hdRoute!=null){float begin=0;for(int k=0;k<nav.hdRoute.edges.Count;k++){var edge=nav.hd.edges[nav.hdRoute.edges[k]];if(edge.ruleId==j.name&&begin-at<55&&nav.hdRoute.ends[k]>at&&edge.turn!=0){turn=edge.turn;turnEdge=nav.hdRoute.edges[k];if(k>0)approachLane=nav.hd.edges[nav.hdRoute.edges[k-1]].id;break;}begin=nav.hdRoute.ends[k];}}
    // Lane rules (U-turn signs, left arrows) belong to the approach lane before the connector. At the stop line the taxi's
    // middle can already lie on the connector (J2145 U-turn, 2026-12-02), so the nearest lane would miss the sign.
    string laneId=approachLane??session.traffic.EditorLaneId(taxi.transform.position,taxi.transform.forward);
+   // A U-turn connector that leaves before the stop line is judged where the car enters it (UpstreamUturnObserver), so wait there,
+   // not at the stop line further on (J866: the gate is 15 m before the line; the driver crossed it on red, 2026-12-02).
+   if(turn==UturnMovement.Turn&&turnEdge>=0){float gate=Vector3.Dot(nav.hd.paths[turnEdge].Position(0)-front,session.traffic.StopNormal(j,axis,sign));if(gate>-.4f&&gate<gap)gap=gate;}
    bool permitted=turn==UturnMovement.Turn?session.traffic.UturnPermitted(j,axis,sign,laneId)&&o.PedestrianClear:turn>0?o.MayTurnRight(stopped.Contains(key)):turn<0?session.traffic.LeftEntrySignal(j,axis,sign,laneId)==SignalColor.Green&&o.PedestrianClear&&(j.name==yieldOverride||session.traffic.YieldClear(j,dir,turn,taxi.gameObject)):o.forward==SignalColor.Green;
    var zones=session.GetComponent<ServiceLawZones>();if(zones&&zones.Owns(j)){var state=zones.Live.State;permitted=state.Flashing?(state.Variant==9||stopped.Contains(key)):state.Signal==SignalColor.Green;permitted&=!state.Blocked&&!state.Oncoming;}
    if(!permitted){limit=Mathf.Min(limit,Mathf.Sqrt(3*Mathf.Max(0,gap-1)));lastHold=j.name+" axis="+axis+" sign="+sign+" turn="+turn+" lane="+laneId+" gap="+gap.ToString("F1")+" fwd="+o.forward+" left="+(turn<0?session.traffic.LeftEntrySignal(j,axis,sign,laneId).ToString():"-")+" ped="+o.PedestrianClear+(turn<0&&!session.traffic.YieldClear(j,dir,turn,taxi.gameObject)?" yieldTo="+session.traffic.lastYieldBlock:"")+SignalDump(j,axis,sign,turn);}
