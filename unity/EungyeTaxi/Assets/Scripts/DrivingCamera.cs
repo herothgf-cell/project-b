@@ -110,6 +110,7 @@ public class DrivingCamera : MonoBehaviour {
     void Update() {
         var business=taxi?taxi.business:null;
         if(business&&business.TryGetComponent<IntroCutscene>(out var intro)&&intro.BlocksInput)return;
+        if(business&&business.session&&business.session.ReportOpen)return;  // typing in the F2 report memo must not switch views
         if(Input.GetKeyDown(KeyCode.C)||Input.GetKeyDown(KeyCode.JoystickButton6))SetFirstPerson(!FirstPerson);
         if(Input.GetKeyDown(KeyCode.V))cornerLook=!cornerLook;
         bool rear=testRearView||Input.GetKey(KeyCode.B)||Input.GetKey(KeyCode.JoystickButton9);

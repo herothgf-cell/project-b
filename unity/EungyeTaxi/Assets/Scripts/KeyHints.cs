@@ -52,7 +52,7 @@ public sealed class EscapeShortcuts:MonoBehaviour {
  public int ClosedFrame {get;private set;}=-1;
  void Update(){
   if(!session||!session.StartupReady||session.IsSimulationBot||!Input.GetKeyDown(KeyCode.Escape))return;
-  if(session.SettingsOpen||session.business.LogbookOpen||session.business.GoalComparison)return;
+  if(session.SettingsOpen||session.ReportOpen||session.business.LogbookOpen||session.business.GoalComparison)return;
   var ride=GetComponent<RideCompletionPanel>();var hud=GetComponent<DriveHUD>();var action=GetComponent<PassengerActionUI>();
   bool closed=false;
   if(ride&&ride.Open){ride.Close();closed=true;}

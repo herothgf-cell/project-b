@@ -89,7 +89,7 @@ public partial class ServiceStops : MonoBehaviour {
  public int EscapeFrame {get;private set;}=-1;
  // Another panel closed on this Esc press (EscapeShortcuts): the pause menu must not open on the same press.
  public void ConsumeEscape(){EscapeFrame=Time.frameCount;}
- bool EscapeClose(){if(!open||!Input.GetKeyDown(KeyCode.Escape))return false;EscapeFrame=Time.frameCount;Close();return true;}
+ bool EscapeClose(){if(!open||session.ReportOpen||!Input.GetKeyDown(KeyCode.Escape))return false;EscapeFrame=Time.frameCount;Close();return true;}
  public void ObserveCompletedTrip(){
   int count=session.jobs.completed;bool deliveredLate=session.jobs.failed>observedFailed&&session.jobs.trip.State==TripState.Failed&&session.jobs.current!=null&&session.jobs.At(session.jobs.current.drop);observedFailed=session.jobs.failed;if(count==observedCompleted&&!deliveredLate)return;
   bool finished=count>observedCompleted||deliveredLate;observedCompleted=count;

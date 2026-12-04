@@ -21,7 +21,9 @@ public class DriveSession : MonoBehaviour {
     public bool RideResultOpen {get{var result=GetComponent<RideCompletionPanel>();return result&&result.Open;}}
     public bool EditorOpen {get{var e=GetComponent<RoadMapEditor>();return e&&(e.IsOpen||e.ClosedThisFrame);}}
     public bool LivePvpMapOpen {get{var map=GetComponent<FullMapOverlay>();return simulationMatch&&map&&map.IsOpen&&!paused&&Time.timeScale>0;}}
-    public bool FullMapOpen {get{var map=GetComponent<FullMapOverlay>();return map&&map.IsOpen||EditorOpen||RideResultOpen;}}
+    // 2026-12-04: the F2 screenshot report blocks driving input like the full map while it is open.
+    public bool ReportOpen {get{var r=GetComponent<GameScreenshotReport>();return r&&(r.IsOpen||r.ClosedThisFrame);}}
+    public bool FullMapOpen {get{var map=GetComponent<FullMapOverlay>();return map&&map.IsOpen||EditorOpen||RideResultOpen||ReportOpen;}}
     public bool StartupReady {get;private set;}
     public void MarkSharedSimulationReady(){if(IsSimulationBot)StartupReady=true;}
     string loadingStage="지도를 준비 중입니다.";
@@ -64,7 +66,7 @@ public class DriveSession : MonoBehaviour {
         var cam=new GameObject("Driving Camera"); cam.tag="MainCamera"; var c=cam.AddComponent<Camera>(); c.fieldOfView=62; c.nearClipPlane=.08f; c.farClipPlane=700; c.backgroundColor=new Color(.57f,.74f,.84f); c.clearFlags=CameraClearFlags.Skybox; cam.AddComponent<AudioListener>(); drivingCamera=cam.AddComponent<DrivingCamera>();drivingCamera.target=taxi.transform;
         RenderSettings.ambientLight=new Color(.65f,.69f,.75f); RenderSettings.ambientMode=UnityEngine.Rendering.AmbientMode.Flat;
         var sun=new GameObject("Sun").AddComponent<Light>(); sun.type=LightType.Directional; sun.intensity=1.15f; sun.transform.rotation=Quaternion.Euler(45,-35,0); sun.shadows=LightShadows.Soft;
-        gameObject.AddComponent<RainPresentation>().session=this;gameObject.AddComponent<RoadMapEditor>().session=this;gameObject.AddComponent<RoadMapTrialSession>();gameObject.AddComponent<DriveHUD>().session=this;gameObject.AddComponent<DrivingReadability>().session=this;gameObject.AddComponent<FullMapOverlay>().session=this;
+        gameObject.AddComponent<RainPresentation>().session=this;gameObject.AddComponent<RoadMapEditor>().session=this;gameObject.AddComponent<RoadMapTrialSession>();gameObject.AddComponent<DriveHUD>().session=this;gameObject.AddComponent<DrivingReadability>().session=this;gameObject.AddComponent<FullMapOverlay>().session=this;gameObject.AddComponent<GameScreenshotReport>().session=this;
         manners=taxi.gameObject.AddComponent<DrivingManners>();manners.session=this;
         jobs=gameObject.AddComponent<PassengerJobs>();jobs.Initialize(this);gameObject.AddComponent<StopArrivalPresentation>().session=this;
         if(world.map.HasHd){jobs.enabled=world.map.hybrid;assisted.hd.nav=jobs.nav;}
@@ -146,6 +148,7 @@ public class DriveSession : MonoBehaviour {
     void Update() {
         if(IsSimulationBot||simulationMatch&&simulationMatch.Finished)return;
         if(!StartupReady||business.IntroInputBlocked)return;
+        if(ReportOpen)return;
         if(business.LogbookOpen||business.GoalComparison){if(Input.GetKeyDown(KeyCode.Escape)){business.LogbookOpen=false;business.GoalComparison=false;}return;}
         if((Input.GetKeyDown(KeyCode.Escape)||Input.GetKeyDown(KeyCode.JoystickButton7))&&DrivingSettingsPanel.Back(this))return;
         if(business.RoomOpen&&PersonalRoomHUD.MorningPreviewAvailable(business)&&(Input.GetKeyDown(KeyCode.Escape)||Input.GetKeyDown(KeyCode.JoystickButton7))){business.RoomOpen=false;return;}

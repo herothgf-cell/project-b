@@ -30,7 +30,7 @@ public sealed class DevRoadOverviewProbe : MonoBehaviour {
   Check(view.Editor.IsOpen&&view.Editor.Snapshot&&view.Editor.Description==view.Report,"capture freezes selected location");
   var arrow=new RoadScreenshotEditor.Annotation{tool=1,color=Color.red};arrow.points.Add(new Vector2(.25f,.3f));arrow.points.Add(new Vector2(.5f,.5f));view.Editor.AddAnnotation(arrow);
   var note=new RoadScreenshotEditor.Annotation{tool=2,color=Color.yellow,text="차선 연결 수정 필요"};note.points.Add(new Vector2(.3f,.2f));view.Editor.AddAnnotation(note);
-  var picture=new Rect(view.Editor.Canvas.x,view.Editor.Canvas.y,view.Editor.Canvas.width,view.Editor.Canvas.height-68);var style=new GUIStyle{font=KoreanText.Font,fontSize=20,fontStyle=FontStyle.Bold,wordWrap=true,padding=new RectOffset(4,4,2,2)};
+  var picture=view.Editor.Picture;var style=new GUIStyle{font=KoreanText.Font,fontSize=20,fontStyle=FontStyle.Bold,wordWrap=true,padding=new RectOffset(4,4,2,2)};
   var bounds=RoadScreenshotEditor.TextBounds(note,picture,style);
   Check(bounds.width<300&&bounds.height<50&&view.Editor.EditTextAt(new Vector2(bounds.xMax-1,bounds.center.y),picture,style),"compact text rectangle editable at far edge");
   view.Editor.SetSelectedText("텍스트 수정 확인");var undoEvent=new Event{type=EventType.KeyDown,keyCode=KeyCode.Z,modifiers=EventModifiers.Control};
