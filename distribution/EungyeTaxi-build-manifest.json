@@ -1,24 +1,39 @@
 {
-  "sourceCommit": "f1a2f4f96d9e45803d40a03b31a98ab963c37c54",
+  "sourceCommit": "d0cd8204c2a0dd130087d7489d79dc9031825cea",
   "unity": "2022.3.62f2",
   "region": "eungye",
   "entrypoint": "builds/EungyeTaxi/EungyeTaxi.exe",
   "validatedOn": "2026-12-04",
-  "totalBytes": 118029676.0,
+  "totalBytes": 118052514.0,
   "validation": {
-    "build": "ScreenshotReportTests.Build -> PrototypeBuild.BuildHybrid exit 0",
-    "modelSuites": 5,
-    "screenshotReportModel": 16,
-    "screenshotReportPlayer": 23,
-    "devRoadOverviewPlayer": 16,
+    "build": "PrototypeBuild.BuildHybrid exit 0 (PROTOTYPE_BUILD_OK)",
+    "sourceCommit": "d0cd8204c2a0dd130087d7489d79dc9031825cea",
+    "mapRevision": "r128",
+    "leftArrowPlayer": "LEFT_ARROW_OK approaches=72 missed=0",
+    "leftSignalEditorSuites": 4,
+    "taxiDemandLanes": 131,
     "missionPlayer": 96,
-    "callBoardPlayer": 115,
     "lostItemPlayer": 29,
+    "callBoardPlayer": 114,
     "speedLimitPlayer": 35,
     "feedback6": 14,
-    "mapRevision": "r128",
-    "manualDriving": false,
-    "manualScreenshotPaste": false
+    "signalCountdown": "ok",
+    "districtTrafficStalled": 0,
+    "districtTrafficKnownGreenQueueFailures": 3,
+    "mapAudit": {
+      "settle": 25,
+      "observe": 35,
+      "junctions": 87,
+      "redStraight": 0,
+      "redLeft": 0,
+      "lateRedStationary": 1,
+      "yellow": 31,
+      "green": 1033,
+      "stuck": 0,
+      "overlaps": 0,
+      "pedNearMiss": 0
+    },
+    "manualDriving": false
   },
   "files": [
     {
@@ -34,17 +49,17 @@
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/boot.config",
       "bytes": 164,
-      "sha256": "29f2999d434051612ebdd83327e9bbbf2240b0d893492797ddbc74eb65197d5d"
+      "sha256": "eeb7180159333cb58d401dbb46f0b735d67c5c04d5ccfbeb0ce6998aeb09c1e6"
     },
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/globalgamemanagers",
-      "bytes": 67404,
-      "sha256": "0b4f34f0702c0f18c27c45f39f04c446fdc7b171f8fbbfe4cbfa47e20c4993a7"
+      "bytes": 67444,
+      "sha256": "17b2dc0206bc1a7f625a3958bc8118054210a391b2a641d012f95e351838bdc8"
     },
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/globalgamemanagers.assets",
-      "bytes": 127576,
-      "sha256": "d9978647ac83a010ccced3f3a6f7bcbc92b0985738d71560a9b7b53c7267ffc7"
+      "bytes": 127704,
+      "sha256": "40aa6be7a3e54cf7a07b7007d6d47a31ea92bf8d66f1cc2004adb3abbe22bd23"
     },
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/globalgamemanagers.assets.resS",
@@ -54,12 +69,12 @@
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/level0",
       "bytes": 1140,
-      "sha256": "8e320f35a6d5852aa0a876233afb53a00b37812e983324ffd3585c29a0ef5fb4"
+      "sha256": "1bb37b960a10abc4929f063ef384cd1fb6b8492422b39d0133bd43791c77bbb9"
     },
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/Managed/Assembly-CSharp.dll",
-      "bytes": 3781120,
-      "sha256": "4a26a7b3222efcb1cba8c451468bda673dc5d54f0be3204942869052ff05d837"
+      "bytes": 3803648,
+      "sha256": "67d68b53e5bed16d096d3a4b860d64c037fa779e8d1b478a75febc9c27ba4118"
     },
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/Managed/MCPForUnity.Runtime.dll",
@@ -564,7 +579,7 @@
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/Plugins/x86_64/lib_burst_generated.dll",
       "bytes": 394240,
-      "sha256": "60eef1978c6f5901d09e31fd980b1ceac94eae497e833c63f0dc4faaa50e6505"
+      "sha256": "cf07755484658213b1d0069b92df557e2fadc6a4cbf1ec7af172c3f93fd9b3e2"
     },
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/resources.assets",
@@ -593,8 +608,8 @@
     },
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/RuntimeInitializeOnLoads.json",
-      "bytes": 15213,
-      "sha256": "64a201414186543f65a0faf8a0cb127805de3f0124b2bb72893eedd0f3571333"
+      "bytes": 15355,
+      "sha256": "d90f719380f7194e5ad7eb4c66be8eb4f8bfe19ba66be0b95573a4f4e2ff2f51"
     },
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/ScriptingAssemblies.json",
@@ -604,7 +619,7 @@
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/sharedassets0.assets",
       "bytes": 7624,
-      "sha256": "398851d1728ae74513b0e35586071136621358caf64421da9907dc38319f4074"
+      "sha256": "f2260046593df48a3eb395705723229e4e6fd657e6831eb1817684e3f5690fa2"
     },
     {
       "path": "builds/EungyeTaxi/EungyeTaxi.exe",
