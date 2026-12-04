@@ -1,34 +1,30 @@
 {
-  "sourceCommit": "28af1484",
+  "sourceCommit": "f1a2f4f96d9e45803d40a03b31a98ab963c37c54",
   "unity": "2022.3.62f2",
   "region": "eungye",
   "entrypoint": "builds/EungyeTaxi/EungyeTaxi.exe",
-  "validatedOn": "2026-12-01",
-  "totalBytes": 117988105,
+  "validatedOn": "2026-12-04",
+  "totalBytes": 118029676.0,
   "validation": {
-    "build": "PrototypeBuild.BuildEasyRoadMapEditor exit 0",
-    "modelSuites": 23,
-    "campaignStateAssertions": 20,
-    "presentationHudAssertions": 20,
-    "editorCoreAssertions": 15,
-    "easyEditorCoreAssertions": 7,
-    "buttonResolutions": [
-      1280,
-      1600,
-      1920
-    ],
-    "editorExtendedTests": true,
-    "editorPlayerAssertions": 28,
-    "trialIsolation": true,
+    "build": "ScreenshotReportTests.Build -> PrototypeBuild.BuildHybrid exit 0",
+    "modelSuites": 5,
+    "screenshotReportModel": 16,
+    "screenshotReportPlayer": 23,
+    "devRoadOverviewPlayer": 16,
+    "missionPlayer": 96,
+    "callBoardPlayer": 115,
+    "lostItemPlayer": 29,
+    "speedLimitPlayer": 35,
+    "feedback6": 14,
+    "mapRevision": "r128",
     "manualDriving": false,
-    "fieldReviewComplete": false,
-    "fieldWorkStoppedByUser": true
+    "manualScreenshotPaste": false
   },
   "files": [
     {
-      "path": "builds/EungyeTaxi/EungyeTaxi.exe",
-      "bytes": 666624,
-      "sha256": "5cc71bf032f440ac46a5d24bb4101050a37001dd8f1b8325aec1067ea0d1ff52"
+      "path": "builds/EungyeTaxi/택시 시뮬레이션_BurstDebugInformation_DoNotShip/Data/Plugins/x86_64/lib_burst_generated.txt",
+      "bytes": 110703,
+      "sha256": "766fda32026d177c9cfdd473bfd74fc274df303a7f4a1cb54a585f910aa14233"
     },
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/app.info",
@@ -38,17 +34,17 @@
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/boot.config",
       "bytes": 164,
-      "sha256": "f19e5cb01618002bedbf15234f81ea1a7d0d28b6bf0bb1dfae8164ccecd5dd91"
+      "sha256": "29f2999d434051612ebdd83327e9bbbf2240b0d893492797ddbc74eb65197d5d"
     },
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/globalgamemanagers",
-      "bytes": 67364,
-      "sha256": "de96821a2f840fb26d22564caa3bf0aef72af54a139ec881b528214da4c37dd0"
+      "bytes": 67404,
+      "sha256": "0b4f34f0702c0f18c27c45f39f04c446fdc7b171f8fbbfe4cbfa47e20c4993a7"
     },
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/globalgamemanagers.assets",
-      "bytes": 127328,
-      "sha256": "e9ebc1ce6192725b3f78254cb2870ae99ec3bf31bd687fe0028aad14676296a8"
+      "bytes": 127576,
+      "sha256": "d9978647ac83a010ccced3f3a6f7bcbc92b0985738d71560a9b7b53c7267ffc7"
     },
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/globalgamemanagers.assets.resS",
@@ -58,12 +54,12 @@
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/level0",
       "bytes": 1140,
-      "sha256": "c986d81d1860a4dc9155410fe0379ffb6a8774c84395fa2c495ef9a010d090ca"
+      "sha256": "8e320f35a6d5852aa0a876233afb53a00b37812e983324ffd3585c29a0ef5fb4"
     },
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/Managed/Assembly-CSharp.dll",
-      "bytes": 3757568,
-      "sha256": "af07e1b797f4875007f2e818cb56bde0fefd542ab8f28ab8ce89981f6a880ff9"
+      "bytes": 3781120,
+      "sha256": "4a26a7b3222efcb1cba8c451468bda673dc5d54f0be3204942869052ff05d837"
     },
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/Managed/MCPForUnity.Runtime.dll",
@@ -572,13 +568,13 @@
     },
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/resources.assets",
-      "bytes": 26947152,
-      "sha256": "31c0c7bf19d0eed7290e16b2117d4bbaf3ab1c809f51715c7b6d977f47a7c9da"
+      "bytes": 26964832,
+      "sha256": "a27b2bb99b074a6f924e6c876338743c17b77d801bd65d1c4acce8aa65a6138d"
     },
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/resources.assets.resS",
       "bytes": 9835232,
-      "sha256": "3ce6c3ae9fcb2e5d1934511d93b17aed4d770b5b45a82bc5f43c82fda6fcd558"
+      "sha256": "fabbec7b155b672289d584fb214c36c0982331184f95494edff4124cb4539b7c"
     },
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/resources.resource",
@@ -597,8 +593,8 @@
     },
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/RuntimeInitializeOnLoads.json",
-      "bytes": 15069,
-      "sha256": "3efab7ef0bf3acc97e954d80b60b06b2d54cf585a6ab3ca7c46e2c8853f3472e"
+      "bytes": 15213,
+      "sha256": "64a201414186543f65a0faf8a0cb127805de3f0124b2bb72893eedd0f3571333"
     },
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/ScriptingAssemblies.json",
@@ -608,7 +604,12 @@
     {
       "path": "builds/EungyeTaxi/EungyeTaxi_Data/sharedassets0.assets",
       "bytes": 7624,
-      "sha256": "35930291068e78cd0c5280a469ec6ab0355f682c4752d1fcaddc30e7eaa35b87"
+      "sha256": "398851d1728ae74513b0e35586071136621358caf64421da9907dc38319f4074"
+    },
+    {
+      "path": "builds/EungyeTaxi/EungyeTaxi.exe",
+      "bytes": 666624,
+      "sha256": "5cc71bf032f440ac46a5d24bb4101050a37001dd8f1b8325aec1067ea0d1ff52"
     },
     {
       "path": "builds/EungyeTaxi/MonoBleedingEdge/EmbedRuntime/mono-2.0-bdwgc.dll",
@@ -713,7 +714,7 @@
     {
       "path": "builds/EungyeTaxi/project-map-build.json",
       "bytes": 177,
-      "sha256": "3a345cdfcd98bdf18be4b4d5cc103512296e3530fc73b1685dcc124b2c239f66"
+      "sha256": "1fe250357d0ed63fe108c165c7698691004c22f80b8307570f59856f18c97838"
     },
     {
       "path": "builds/EungyeTaxi/ThirdPartyNotices/mchrbn-unity-traffic-simulation-MIT.txt",
@@ -727,8 +728,8 @@
     },
     {
       "path": "builds/EungyeTaxi/ThirdPartyNotices/NotoSansKR-OFL.txt",
-      "bytes": 4480,
-      "sha256": "7accca2f29220c9ab44e4950799b821f36ebf5bbe6b5fb5342724b32228a8daf"
+      "bytes": 4387,
+      "sha256": "babcfe66c8a098b2fa279bc724a3a342f8124f77ce18941fbcc1bbb39823cded"
     },
     {
       "path": "builds/EungyeTaxi/ThirdPartyNotices/vehicle-recordings.txt",
@@ -744,17 +745,12 @@
       "path": "builds/EungyeTaxi/UnityPlayer.dll",
       "bytes": 31100840,
       "sha256": "a8dcc8f6f4cbee3da56552a4adbe56724228a0efcc2fcd737b516933f0418081"
-    },
-    {
-      "path": "builds/EungyeTaxi/택시 시뮬레이션_BurstDebugInformation_DoNotShip/Data/Plugins/x86_64/lib_burst_generated.txt",
-      "bytes": 110703,
-      "sha256": "3dd3b3c4b01763460efae2029cd084b4b1eb834aefb6562eb0cec0de1cb232a8"
     }
   ],
   "projectMap": {
     "path": "config/maps/project/eungye.project.json",
-    "contentHash": "12537460ffa01bc7206e28cbfeaa747cebb65c0737ec61579dd8a800f823ce91",
-    "bytes": 26542231,
-    "sha256": "cfdfd2da6ebbc0802b02bb8b9bb2c9815760c7e12d21912c2cbc5b946aaa5148"
+    "contentHash": "1d05afb74006910ccc84fc6ba2fce724229e254a652212518821ed39acbefc5b",
+    "bytes": 26961648,
+    "sha256": "a579b7b57ace000a65b25e77436cfb5c06319ffe534b153ebbaf39c54abd96d1"
   }
 }

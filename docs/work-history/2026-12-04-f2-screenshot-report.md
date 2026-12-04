@@ -47,6 +47,14 @@ UI 설명은 [F2 스샷·문제 제보](../ui/2026-12-04-f2-screenshot-report.md
 - PvP 연습 경기와 온라인 LAN에서의 F2는 돌려보지 않았다. LAN은 멈추지 않는 설계라, 메모에 F 같은 글자를 칠 때 일부 게임 키(F 승하차 등)가 반응할 수 있다.
 - 처음 만든 테스트 없이 구현부터 했다(RED 단계 없음). 모델 검사는 구현 뒤에 썼다.
 
+## 배포 (실행본 r128)
+
+- 소스 `f1a2f4f9`(이 기능) 위 작업 트리에서 `ScreenshotReportTests.Build` → `PrototypeBuild.BuildHybrid`로 `builds/EungyeTaxi/`를 다시 만들었다. 직전 배포 r126 뒤의 지도 r127·r128과 유턴 단속 차로 수정(`d38c7e9b`)도 이 실행본에 들어간다. 그 수정의 회귀 결과는 [유턴 기록](2026-12-02-uturn-law-lane.md)과 위 회귀 5종이다.
+- 빌드가 매번 다시 저장한 `Assets/Scenes/FirstDrive.unity`(파일 ID만 바뀜)는 커밋된 상태로 되돌렸다.
+- `pwsh -File tools/update_distribution_manifest.ps1 -SourceCommit f1a2f4f9… -ValidatedOn 2026-12-04 -ValidationReport artifacts/screenshot-report/validation.json` → 145파일. `-VerifyOnly` → `DISTRIBUTION_OK`(사용자 content 프로필은 별도 검증). `check_workspace.ps1 -Strict` → Input issues 0.
+- 작업 중 같은 폴더에 다른 세션의 미커밋 변경(`TrafficSignalDemand.cs`, `LeftArrowDemandProbe.cs`, `LeftSignalAuditRunner.cs`, 12:00 이후)이 생겼다. 제 빌드(11:51) 뒤라 실행본에는 없고(DLL에 해당 클래스 없음) 커밋에도 넣지 않았다. 사용자 `PackageManagerSettings.asset`, `builds/EungyeTaxi/content/`도 그대로다(SHA256 같음).
+- 11:11부터 켜져 있던 사용자 게임 창(예전 실행본)은 건드리지 않았다. F2를 쓰려면 게임을 다시 켜야 한다.
+
 ## 실행·재현
 
 1. `builds/EungyeTaxi/EungyeTaxi.exe` → 은계 싱글 → 운전 중 **F2**.

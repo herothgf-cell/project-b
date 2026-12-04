@@ -1,6 +1,6 @@
 # 현재 상태 한 장 요약
 
-**2026-12-02 · 은계 싱글 r128(배포 실행본 r126) · 자체 도시 PvP A2 / LAN v25.** 기본 실행 파일은 `builds/EungyeTaxi/EungyeTaxi.exe`다. 싱글에서는 시흥 은계에서 아버지의 택시로 생계를 시작한다. 같은 실행 파일에서 봇 3명 또는 LAN 최대 4명으로 PvP를 할 수 있다. [최신 이력](work-history/LATEST.md) · [전체 기획 목차](content-design/README.md) · [기획서 목록과 현황](content-design/INDEX.md) · [PvP 기획](content-design/pvp/README.md)
+**2026-12-04 · 은계 싱글 r128(배포 실행본 r128) · 자체 도시 PvP A2 / LAN v25.** 기본 실행 파일은 `builds/EungyeTaxi/EungyeTaxi.exe`다. 싱글에서는 시흥 은계에서 아버지의 택시로 생계를 시작한다. 같은 실행 파일에서 봇 3명 또는 LAN 최대 4명으로 PvP를 할 수 있다. [최신 이력](work-history/LATEST.md) · [전체 기획 목차](content-design/README.md) · [기획서 목록과 현황](content-design/INDEX.md) · [PvP 기획](content-design/pvp/README.md)
 
 ## 지금 플레이할 수 있는 것
 
@@ -27,7 +27,7 @@
 
 지정 위치에서 시설·저장·재회를 확인한 검사와, 차고에서 첫 운송을 마치고 귀가한 자동 물리 주행 기록이 있다. 사람의 첫 이용·3일 전체 경영 체감, 실물 입력·음향, 다른 PC 간 LAN은 후속 검증이다. 도로별 관찰·화면·검사 결과는 날짜별로 보관한다. [첫 운송 물리 주행](work-history/2026-11-19-first-fare-and-settlement.md) · [r43~46 도로 조사](work-history/2026-11-17-road-transitions-and-facilities.md) · [J7841](work-history/2026-11-17-j7841-road-report.md) · [r48~49 수인로](work-history/2026-11-20-suinro-repaint-review.md) · [r50 계수로](work-history/2026-11-20-gyesu-navigation-and-signals.md) · [r51 P51 교차로](work-history/2026-11-23-p51-junction-signals.md) · [r52 P51 개구부](work-history/2026-11-23-p51-openings-and-edge-line.md) · [이전 요약](design-history/CURRENT-STATE-until-2026-11-09.md)
 
-11월 17일 도로 판단과 원본 제보 화면도 다시 볼 수 있다. [도색 연결](work-history/2026-11-17-road-paint-continuity.md) · [은행사거리 중앙선](work-history/2026-11-17-bank-approach-centreline.md) · [회전교차로·횡단보도](work-history/2026-11-17-roundabout-and-crosswalk.md) · [차로 폭·전체 보기](work-history/2026-11-17-road-width-and-dev-overview.md) · [제보 캡처](work-history/2026-11-17-road-report-capture.md) · [표시 수정](work-history/2026-11-17-road-annotation-edit-fix.md)
+게임 중 **F2**로 지금 화면을 찍어 표시·문제점 메모·현재 위치를 한 장으로 복사할 수 있다(2026-12-04, [사용법](ui/2026-12-04-f2-screenshot-report.md)). 11월 17일 도로 판단과 원본 제보 화면도 다시 볼 수 있다. [도색 연결](work-history/2026-11-17-road-paint-continuity.md) · [은행사거리 중앙선](work-history/2026-11-17-bank-approach-centreline.md) · [회전교차로·횡단보도](work-history/2026-11-17-roundabout-and-crosswalk.md) · [차로 폭·전체 보기](work-history/2026-11-17-road-width-and-dev-overview.md) · [제보 캡처](work-history/2026-11-17-road-report-capture.md) · [표시 수정](work-history/2026-11-17-road-annotation-edit-fix.md)
 
 ## 다른 PC에서 실행·개발
 

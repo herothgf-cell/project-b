@@ -1,8 +1,10 @@
 # 최신 작업 이력
 
-**2026-12-02 · 은계 싱글 r128(배포 실행본 r126) · 자체 도시 PvP A2 / LAN v25.** 기본 실행은 `builds/EungyeTaxi/EungyeTaxi.exe`, 빌드 대상은 `PrototypeBuild.BuildHybrid`다. 통합 배포 145파일 크기·SHA256과 로컬 필수 지도 입력을 Python으로 대조했다(불일치 0, 이 PC에는 PowerShell 7 없음). [현재 상태 한 장](../CURRENT-STATE.md) · [PC 인계·입력 준비](README.md)
+**2026-12-04 · 은계 싱글 r128(배포 실행본 r128, 소스 f1a2f4f9) · 자체 도시 PvP A2 / LAN v25.** 기본 실행은 `builds/EungyeTaxi/EungyeTaxi.exe`, 빌드 대상은 `PrototypeBuild.BuildHybrid`다. 통합 배포 145파일 크기·SHA256은 `pwsh -File tools/update_distribution_manifest.ps1 -VerifyOnly`(DISTRIBUTION_OK), 로컬 필수 지도 입력은 `check_workspace.ps1 -Strict`(Input issues 0)로 확인했다. [현재 상태 한 장](../CURRENT-STATE.md) · [PC 인계·입력 준비](README.md)
 
 ## 이어갈 작업
+
+**2026-12-04 게임 화면 F2 스샷·문제 제보(배포 실행본 r128 반영)**: [기록](2026-12-04-f2-screenshot-report.md) · [UI](../ui/2026-12-04-f2-screenshot-report.md). 게임 중 F2 → 화면 전체(3D+HUD) 캡처·일시정지 → 펜·네모·화살표·번호·텍스트 표시, 사진 아래 문제점 메모, 위치(지역·x/z·방향·도로·차로·가까운 교차로)·상황 줄 → `이미지 복사`(채팅 Ctrl+V) 또는 `PNG 저장`(사진 폴더/EungyeTaxi, .txt 동반). 개발용 도로 캡처도 같은 편집기. 실제 실행본 23검사·도로 캡처 16검사·회귀(미션 96, 호출판 115, 분실물 29, 제한속도 35, 6차 14) 통과. 이 배포로 지도 r127·r128과 유턴 단속 차로 수정(`d38c7e9b`)도 함께 나간다. 사람의 직접 F2·붙여넣기, PvP/LAN의 F2, 공사 1번 지점 하차 요금 0 실패는 남아 있다.
 
 **2026-12-02 유턴 단속 판정의 차로 수정(게임)·시험 운전기 유턴 정지 위치(배포는 다음 빌드)**: [기록](2026-12-02-uturn-law-lane.md). 정지선 통과 순간 택시 중심이 이미 유턴 연결선 위라 단속이 진입 차로의 유턴 표지를 못 찾던 문제를 `TrafficSystem.ApproachLaneId`로 고쳤다(`DrivingLaw`·`DrivingManners`, J2145). J866처럼 정지선 앞에서 갈라지는 유턴은 게임 판정이 맞았고, 시험 운전기가 입구가 아닌 정지선에서 기다린 것을 고쳤다. 시험 빌드: J866 감점 0, 2번 지점 하루 주행 33, 미션 96, 호출판 116, 분실물 29, 6차 14, 제한속도 35. 1번 지점은 하차 요금 0으로 실패(원인 미상, 진단 추가). 수동 플레이 미확인.
 
