@@ -10,6 +10,16 @@ public static class PersistentGreenLeftTests {
  static readonly BindingFlags Private=BindingFlags.Instance|BindingFlags.NonPublic;
  static void Set(object target,string field,object value){target.GetType().GetField(field,Private).SetValue(target,value);}
  static int[] Scan(TrafficSystem traffic,TrafficJunction junction){typeof(TrafficSystem).GetMethod("ScanSignalDemand",Private).Invoke(traffic,null);return ((Dictionary<TrafficJunction,int[]>)typeof(TrafficSystem).GetField("signalDemand",Private).GetValue(traffic))[junction];}
+ // Since the 11-16 lane survey (P29) the reported approach is three lanes: the old 10 m lane, a lane-change window and
+ // the approach segment that feeds the left connector. Lifecycle poses are measured back along the whole chain.
+ const string Feeder="editor:segment:bG9jYWw6NzMyMjoyNTQ2Ojc3MzU6MjU0NA:P29-approach";
+ static readonly string[] ApproachChain={"local:7322:2546:7735:2544","editor:segment:bG9jYWw6NzMyMjoyNTQ2Ojc3MzU6MjU0NA:P29-change-window",Feeder};
+ static AssistedRoadNetwork.Path ApproachPath(HdRoadGraph graph){
+  var points=new List<Vector3>();int previous=-1;
+  foreach(string id in ApproachChain){int i=Array.FindIndex(graph.edges,e=>e.id==id);if(i<0||previous>=0&&Array.IndexOf(graph.edges[previous].next,i)<0)throw new Exception("PERSISTENT_GREEN: reported approach chain changed at "+id);
+   foreach(var q in graph.paths[i].points)if(points.Count==0||(points[points.Count-1]-q).sqrMagnitude>1e-6f)points.Add(q);previous=i;}
+  return new AssistedRoadNetwork.Path(points.ToArray());
+ }
  public static void Diagnose(){Execute(false);}
  public static void Run(){Execute(true);}
  // Uses the actual parking destination setter and navigation refresh, together
@@ -20,7 +30,7 @@ public static class PersistentGreenLeftTests {
    var traffic=host.AddComponent<TrafficSystem>();traffic.Build(map,false);var driver=taxiObject.AddComponent<DriveSession>();driver.IsSimulationBot=true;driver.enabled=false;
    var taxi=taxiObject.AddComponent<TaxiController>();taxi.enabled=false;var indicators=taxiObject.AddComponent<TaxiSignals>();indicators.enabled=false;var jobs=taxiObject.AddComponent<PassengerJobs>();jobs.enabled=false;var nav=taxiObject.AddComponent<RoadNavigation>();nav.enabled=false;
    driver.taxi=taxi;driver.jobs=jobs;driver.traffic=traffic;jobs.nav=nav;taxiObject.SetActive(true);nav.Build(map,taxi.transform);
-   var j=traffic.junctions.Single(x=>x.name=="J7917_2565");var graph=nav.hd;int incoming=Array.FindIndex(graph.edges,e=>e.id=="local:7322:2546:7735:2544");var lane=graph.paths[incoming];var parking=ProjectMapScene.Services(map,"parking").Single(o=>o.id=="service:parking");var stop=ProjectMapScene.ServiceStop(map,parking);
+   var j=traffic.junctions.Single(x=>x.name=="J7917_2565");var graph=nav.hd;var lane=ApproachPath(graph);var parking=ProjectMapScene.Services(map,"parking").Single(o=>o.id=="service:parking");var stop=ProjectMapScene.ServiceStop(map,parking);
    int stage=Array.FindIndex(j.gameProgram.stages,s=>s.groups.Any(id=>j.gameProgram.groups.Any(g=>g.id==id&&!g.pedestrian&&g.axis==1&&g.sign==-1&&g.turn==-1)));
    foreach(string mode in new[]{"fresh-parking","after-free-guidance","restore-point","after-clear"}){
     nav.Clear();taxi.transform.SetPositionAndRotation(lane.Position(lane.length-35)+Vector3.up*.464f,Quaternion.LookRotation(lane.Tangent(lane.length-35)));
@@ -47,7 +57,7 @@ public static class PersistentGreenLeftTests {
    var traffic=host.AddComponent<TrafficSystem>();traffic.Build(map,false);
    var driver=taxiObject.AddComponent<DriveSession>();var taxi=taxiObject.AddComponent<TaxiController>();var indicators=taxiObject.AddComponent<TaxiSignals>();var jobs=taxiObject.AddComponent<PassengerJobs>();var nav=taxiObject.AddComponent<RoadNavigation>();
    driver.taxi=taxi;driver.jobs=jobs;driver.traffic=traffic;jobs.nav=nav;nav.hd=new HdRoadGraph(map);nav.vehicle=taxi.transform;Set(traffic,"signalDrivers",new[]{driver});Set(traffic,"nextDriverScan",float.PositiveInfinity);
-   var j=traffic.junctions.Single(x=>x.name=="J7917_2565");var graph=nav.hd;int incoming=Array.FindIndex(graph.edges,e=>e.id=="local:7322:2546:7735:2544"),left=Array.FindIndex(graph.edges,e=>e.id=="join:local:7322:2546:7735:2544:-1");int exit=graph.edges[left].next.First(n=>!graph.edges[n].disabled);
+   var j=traffic.junctions.Single(x=>x.name=="J7917_2565");var graph=nav.hd;int incoming=Array.FindIndex(graph.edges,e=>e.id==Feeder),left=Array.FindIndex(graph.edges,e=>e.id=="join:local:7322:2546:7735:2544:-1");int exit=graph.edges[left].next.First(n=>!graph.edges[n].disabled);
    var lane=graph.paths[incoming];var heading=lane.Tangent(lane.length);var side=TrafficSystem.Right(heading);var approach=traffic.AxisDirection(j,1)*-1;
    int stage=Array.FindIndex(j.gameProgram.stages,s=>s.groups.Any(id=>j.gameProgram.groups.Any(g=>g.id==id&&!g.pedestrian&&g.axis==1&&g.sign==-1&&g.turn==-1)));
    if(stage<0)throw new Exception("PERSISTENT_GREEN: reported approach has no protected left stage");

@@ -22,7 +22,7 @@ public static class TrafficSignalLeftDemandRegressionTests {
    var driver=driverObject.AddComponent<DriveSession>();var taxi=driverObject.AddComponent<TaxiController>();var indicators=driverObject.AddComponent<TaxiSignals>();var nav=driverObject.AddComponent<RoadNavigation>();var jobs=driverObject.AddComponent<PassengerJobs>();
    driver.traffic=system;driver.taxi=taxi;driver.jobs=jobs;jobs.nav=nav;nav.vehicle=taxi.transform;nav.hd=new HdRoadGraph(map);
    Set(system,"signalDrivers",new[]{driver});Set(system,"nextDriverScan",float.PositiveInfinity);
-   foreach(var entry in new[]{new[]{"J7917_2565","local:7322:2546:7735:2544","join:local:7322:2546:7735:2544:-1"},new[]{"J7973_3744","A2218G610050:0","A2218G611104:0"}}){
+   foreach(var entry in new[]{new[]{"J7917_2565","editor:segment:bG9jYWw6NzMyMjoyNTQ2Ojc3MzU6MjU0NA:P29-approach","join:local:7322:2546:7735:2544:-1"},new[]{"J7973_3744","A2218G610050:0","A2218G611104:0"}}){
     var j=system.junctions.Single(x=>x.name==entry[0]);int incoming=Array.FindIndex(map.hdEdges,e=>e.id==entry[1]),left=Array.FindIndex(map.hdEdges,e=>e.id==entry[2]);
     Check(incoming>=0&&left>=0,"real incoming and connector "+j.name);var graph=nav.hd;int exit=graph.edges[left].next.First(n=>!graph.edges[n].disabled);float at=Mathf.Max(0,graph.paths[incoming].length-4);
     taxi.transform.SetPositionAndRotation(graph.paths[incoming].Position(at),Quaternion.LookRotation(graph.paths[incoming].Tangent(at)));
@@ -39,15 +39,16 @@ public static class TrafficSignalLeftDemandRegressionTests {
     Guards(system,j,taxi,indicators,nav,incoming,left,exit,at,stage);
     Check(JsonUtility.ToJson(j.gameProgram)==program,"authored program and safety timings unchanged "+j.name);
    }
-   if(!baseline)CheckJ1927(system,nav,taxi,indicators);
+   if(!baseline){CheckJ1927(system,nav,taxi,indicators);CheckDecember(system,driver,nav,taxi,indicators);}
    Debug.Log((baseline?"LEFT_DEMAND_BASELINE_OK":"LEFT_DEMAND_REGRESSION_OK")+" checks="+checks);
   }finally{UnityEngine.Object.DestroyImmediate(driverObject);UnityEngine.Object.DestroyImmediate(host);}
  }
  static void CheckJ1927(TrafficSystem system,RoadNavigation nav,TaxiController taxi,TaxiSignals indicators){
   var j=system.junctions.Single(x=>x.name=="J1927_5181");
   var graph=nav.hd;
-  int portal=Array.FindIndex(graph.edges,e=>e.id=="portal:A222BC004232:0:in");
-  int left=Array.FindIndex(graph.edges,e=>e.id=="A222BC004192:0");
+  // Since the lane survey the reported east-bound approach enters from this portal; its left connector is read from the map.
+  int portal=Array.FindIndex(graph.edges,e=>e.id=="portal:A2218G611310:0:in");Check(portal>=0,"J1927 reported approach portal exists");
+  int left=graph.edges[portal].next.Where(n=>!graph.edges[n].disabled&&graph.edges[n].turn==-1).DefaultIfEmpty(-1).First();Check(left>=0,"J1927 reported approach has a left connector");
   var pose=new Vector3(201.78096f,0,545.7985f);
   float error,at=graph.paths[portal].Project(pose,out error);
   int exit=graph.edges[left].next.First();
@@ -62,6 +63,33 @@ public static class TrafficSignalLeftDemandRegressionTests {
   Check(Scan(system,j)[stage]>0,"J1927 reported pose registers Q-on demand");
   indicators.Clear();
   Check(Scan(system,j)[stage]>0,"J1927 existing left route registers demand with Q off");
+ }
+ // 2026-12-04 (user report at J4396 and "left arrows since the demand signals"): left intent with Q off from the
+ // connector the taxi stands on (reviewed connectors that start before the stop line; a taxi that crept past it), from a
+ // U-turn signed for the left signal, and from a split approach lane ahead of the lane that feeds the connector.
+ static void CheckDecember(TrafficSystem system,DriveSession driver,RoadNavigation nav,TaxiController taxi,TaxiSignals indicators){
+  var graph=nav.hd;indicators.Clear();
+  Func<string,int> edge=id=>{int i=Array.FindIndex(graph.edges,e=>e.id==id);Check(i>=0,"lane exists "+id);return i;};
+  // lanes: approach lanes then the connector; pose: taxi middle relative to the connector start (end of the lane before it).
+  Action<string,string[],float,bool,string> check=(junction,lanes,fromConnector,guided,reason)=>{
+   var j=system.junctions.Single(x=>x.name==junction);var chain=lanes.Select(edge).ToList();
+   int exit=graph.edges[chain[chain.Count-1]].next.First(n=>!graph.edges[n].disabled);chain.Add(exit);
+   var route=graph.Compose(chain,0,graph.paths[exit].length);Check(route!=null,reason+": route composes");
+   float d=route.ends[chain.Count-3]+fromConnector;
+   taxi.transform.SetPositionAndRotation(route.path.Position(d),Quaternion.LookRotation(route.path.Tangent(d)));
+   nav.active=guided;nav.freeGuidance=false;nav.hdGoal=exit;nav.hdGoalAt=graph.paths[exit].length;nav.destination=graph.paths[exit].Position(nav.hdGoalAt);nav.hdRoute=guided?route:null;nav.path.Clear();if(guided)nav.path.AddRange(route.path.points);
+   TrafficJunction best;int axis,sign;system.TaxiDemandApproach(taxi.transform,out best,out axis,out sign);
+   Check(best==j,reason+": taxi waits on "+junction+" (got "+(best==null?"none":best.name)+")");
+   int stage=Array.FindIndex(j.gameProgram.stages,st=>st.groups.Any(id=>j.gameProgram.groups.Any(g=>g.id==id&&!g.pedestrian&&g.axis==axis&&g.sign==sign&&g.turn==-1)));
+   Check(stage>=0&&Scan(system,j)[stage]>0,reason+" requests the protected left stage with Q off (why="+system.InferredLeftReason(driver,j,axis,sign)+")");
+   indicators.Toggle(1);Check(Scan(system,j)[stage]==0,reason+": a right indicator still overrides the inferred left");indicators.Clear();
+  };
+  check("J7801_9629",new[]{"reviewed:G05:SE:left","join:local:6355:11817:7686:9830:-1"},3,true,"J7801 connector starting before the stop line");
+  check("J4396_13458",new[]{"reviewed:T1-SE:pocket","join:reviewed:T1-SE:left"},1.5f,true,"J4396 taxi crept past the stop line onto the left connector");
+  check("J4396_13458",new[]{"reviewed:T1-SE:pocket","join:reviewed:T1-SE:uturn"},-4,true,"J4396 U-turn signed for the left signal");
+  check("J4396_13458",new[]{"reviewed:T1-SE:pocket","join:reviewed:T1-SE:left"},-4,false,"J4396 pocket with only left and left-signal U-turn exits, no destination");
+  check("J7917_2565",new[]{"editor:segment:bG9jYWw6NzMyMjoyNTQ2Ojc3MzU6MjU0NA:P29-change-window","editor:segment:bG9jYWw6NzMyMjoyNTQ2Ojc3MzU6MjU0NA:P29-approach","join:local:7322:2546:7735:2544:-1"},-15,true,"J7917 split approach lane ahead of the feeder");
+  Debug.Log("LEFT_DEMAND_DECEMBER_OK");
  }
  static void Guards(TrafficSystem system,TrafficJunction j,TaxiController taxi,TaxiSignals indicators,RoadNavigation nav,int incoming,int left,int exit,float at,int stage){
   var graph=nav.hd;var route=nav.hdRoute;var pose=taxi.transform.position;var rotation=taxi.transform.rotation;bool dedicated=graph.edges[incoming].next.Where(n=>!graph.edges[n].disabled).All(n=>graph.edges[n].turn==-1);
